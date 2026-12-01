@@ -1260,6 +1260,31 @@ def fill(text: str) -> str:
     return text.format_map(_Keep(catalog=CATALOG, card=CARD, repo=REPO, house=HOUSE))
 
 
+# ElwinTech, the site ReefTech is the aquarium side of. Every ReefTech README says
+# so under its ecosystem line, with the same words everywhere: this is a copy of
+# REEFTECH in elwintech/scripts/reference_projets.py, whose --check tells when
+# the two disagree.
+ELWINTECH = "https://elwinmage.github.io/elwintech"
+ELWINTECH_LOGO = "https://raw.githubusercontent.com/Elwinmage/elwintech/main/assets/icones/ha-house-view-component.webp"
+ELWINTECH_LINES = {
+    "en": "ReefTech is the aquarium side of [**ElwinTech**]({url}) — the whole house in Home Assistant, with its animated 3D view.",
+    "fr": "ReefTech est le pôle aquarium d'[**ElwinTech**]({url}) — toute la maison dans Home Assistant, avec sa vue 3D animée.",
+    "es": "ReefTech es la parte de acuario de [**ElwinTech**]({url}) — toda la casa en Home Assistant, con su vista 3D animada.",
+    "de": "ReefTech ist der Aquarium-Bereich von [**ElwinTech**]({url}) — das ganze Haus in Home Assistant, mit seiner animierten 3D-Ansicht.",
+    "pl": "ReefTech to akwarystyczna część [**ElwinTech**]({url}) — cały dom w Home Assistant, z animowanym widokiem 3D.",
+    "pt": "O ReefTech é o polo de aquário do [**ElwinTech**]({url}) — toda a casa no Home Assistant, com a sua vista 3D animada.",
+    "it": "ReefTech è il polo acquario di [**ElwinTech**]({url}) — tutta la casa in Home Assistant, con la sua vista 3D animata.",
+    "nl": "ReefTech is het aquariumdeel van [**ElwinTech**]({url}) — het hele huis in Home Assistant, met zijn geanimeerde 3D-weergave.",
+}
+
+
+def elwintech_line(code: str) -> str:
+    """The line under the ecosystem one: the logo, then what ElwinTech is, linked to its site in that language."""
+    url = f"{ELWINTECH}/" if code == "fr" else f"{ELWINTECH}/{code}/"
+    logo = f'<a href="{url}"><img src="{ELWINTECH_LOGO}" height="24" align="absmiddle" alt="ElwinTech" /></a>'
+    return f"{logo} {ELWINTECH_LINES[code].format(url=url)}"
+
+
 def render(code: str) -> str:
     """The whole page in one language."""
     t = {key: fill(value) for key, value in T[code].items()}
@@ -1307,6 +1332,8 @@ def render(code: str) -> str:
     )
     return f"""# ReefTank 🐟
 > {t["ecosystem_line"]}
+>
+> {elwintech_line(code)}
 <p align="center">
   <img src="{icon}"  width="50%"/>
 </p>
