@@ -138,6 +138,46 @@ class Monitor:
         merged[at] = value
         self.tests[parameter] = sorted(merged.items())[-keep:]
 
+    def _find_test(self, parameter: str, at: float) -> int | None:
+        """Index of the recorded test taken at ``at`` (to the second)."""
+        for index, (stamp, _value) in enumerate(self.tests.get(parameter, [])):
+            if int(stamp) == int(at):
+                return index
+        return None
+
+    def delete_test(self, parameter: str, at: float) -> bool:
+        """Drop a recorded test (a test done wrong); False when none matches."""
+        index = self._find_test(parameter, at)
+        if index is None:
+            return False
+        series = self.tests[parameter]
+        del series[index]
+        if not series:
+            del self.tests[parameter]
+        return True
+
+    def update_test(
+        self,
+        parameter: str,
+        at: float,
+        value: float | None,
+        new_at: float | None,
+    ) -> bool:
+        """Correct the value and/or the date of a recorded test.
+
+        A new date landing on another test replaces it (one value per
+        timestamp, as when recording). False when no test matches ``at``.
+        """
+        index = self._find_test(parameter, at)
+        if index is None:
+            return False
+        series = self.tests[parameter]
+        stamp, old = series.pop(index)
+        merged = dict(series)
+        merged[stamp if new_at is None else new_at] = old if value is None else value
+        self.tests[parameter] = sorted(merged.items())
+        return True
+
     def recorded(self, parameter: str) -> list[tuple[float, float]]:
         """The recorded tests of a chemistry (empty when none)."""
         return self.tests.get(parameter, [])
@@ -325,6 +365,38 @@ class MonitoringManager:
         monitor.record_test(parameter, at.timestamp(), value, TESTS_KEPT)
         self._schedule_save()
         self._notify(aquarium_id)
+
+    @callback
+    def async_delete_test(self, aquarium_id: str, parameter: str, at: datetime) -> bool:
+        """Remove a recorded test; False when the aquarium has none at ``at``."""
+        monitor = self._monitors.get(aquarium_id)
+        if monitor is None or not monitor.delete_test(parameter, at.timestamp()):
+            return False
+        self._schedule_save()
+        self._notify(aquarium_id)
+        return True
+
+    @callback
+    def async_update_test(
+        self,
+        aquarium_id: str,
+        parameter: str,
+        at: datetime,
+        value: float | None,
+        new_at: datetime | None,
+    ) -> bool:
+        """Correct a recorded test; False when the aquarium has none at ``at``."""
+        monitor = self._monitors.get(aquarium_id)
+        if monitor is None or not monitor.update_test(
+            parameter,
+            at.timestamp(),
+            value,
+            None if new_at is None else new_at.timestamp(),
+        ):
+            return False
+        self._schedule_save()
+        self._notify(aquarium_id)
+        return True
 
     @callback
     def last_test(self, aquarium_id: str, parameter: str) -> tuple[float, float] | None:

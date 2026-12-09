@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 import homeassistant.helpers.config_validation as cv
@@ -17,6 +18,7 @@ from .const import (
     ATTR_CHANNEL,
     ATTR_COUNT,
     ATTR_LINE_ID,
+    ATTR_NEW_AT,
     ATTR_NOTE,
     ATTR_PARAMETER,
     ATTR_SIZE_CM,
@@ -35,6 +37,8 @@ from .const import (
     SERVICE_MONITORING_CONFIGURE,
     SERVICE_MONITORING_RESET,
     SERVICE_WATER_TEST,
+    SERVICE_WATER_TEST_DELETE,
+    SERVICE_WATER_TEST_UPDATE,
 )
 from .feeding import default_kind
 from .models import (
@@ -108,6 +112,37 @@ WATER_TEST_SCHEMA = vol.Schema(
         vol.Optional(ATTR_AT): cv.datetime,
     }
 )
+
+# A recorded test is named by its chemistry and the date it was taken (to
+# the second), as the chemistry sensor lists it.
+WATER_TEST_UPDATE_SCHEMA = vol.All(
+    vol.Schema(
+        {
+            vol.Required(ATTR_AQUARIUM): cv.string,
+            vol.Required(ATTR_PARAMETER): vol.In(CHEMISTRIES),
+            vol.Required(ATTR_AT): cv.datetime,
+            vol.Optional(ATTR_VALUE): vol.Coerce(float),
+            vol.Optional(ATTR_NEW_AT): cv.datetime,
+        }
+    ),
+    cv.has_at_least_one_key(ATTR_VALUE, ATTR_NEW_AT),
+)
+
+WATER_TEST_DELETE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_AQUARIUM): cv.string,
+        vol.Required(ATTR_PARAMETER): vol.In(CHEMISTRIES),
+        vol.Required(ATTR_AT): cv.datetime,
+    }
+)
+
+
+def _unknown_test(parameter: str, at: datetime) -> ServiceValidationError:
+    return ServiceValidationError(
+        translation_domain=DOMAIN,
+        translation_key="unknown_test",
+        translation_placeholders={"parameter": parameter, "at": at.isoformat()},
+    )
 
 
 def _runtime(hass: HomeAssistant) -> ReefTankData:
@@ -217,6 +252,29 @@ def async_register_services(hass: HomeAssistant) -> None:
             aquarium_id, call.data[ATTR_PARAMETER], call.data[ATTR_VALUE], at
         )
 
+    async def handle_water_test_update(call: ServiceCall) -> None:
+        data = _runtime(hass)
+        aquarium_id = _resolve(hass, data, call.data[ATTR_AQUARIUM])
+        parameter = call.data[ATTR_PARAMETER]
+        at = dt_util.as_utc(call.data[ATTR_AT])
+        new_at = call.data.get(ATTR_NEW_AT)
+        if not data.monitoring.async_update_test(
+            aquarium_id,
+            parameter,
+            at,
+            call.data.get(ATTR_VALUE),
+            None if new_at is None else dt_util.as_utc(new_at),
+        ):
+            raise _unknown_test(parameter, at)
+
+    async def handle_water_test_delete(call: ServiceCall) -> None:
+        data = _runtime(hass)
+        aquarium_id = _resolve(hass, data, call.data[ATTR_AQUARIUM])
+        parameter = call.data[ATTR_PARAMETER]
+        at = dt_util.as_utc(call.data[ATTR_AT])
+        if not data.monitoring.async_delete_test(aquarium_id, parameter, at):
+            raise _unknown_test(parameter, at)
+
     hass.services.async_register(DOMAIN, SERVICE_FEED, handle_feed, schema=FEED_SCHEMA)
     hass.services.async_register(
         DOMAIN, SERVICE_LIVESTOCK_ADD, handle_add, schema=ADD_SCHEMA
@@ -235,4 +293,16 @@ def async_register_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN, SERVICE_WATER_TEST, handle_water_test, schema=WATER_TEST_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_WATER_TEST_UPDATE,
+        handle_water_test_update,
+        schema=WATER_TEST_UPDATE_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_WATER_TEST_DELETE,
+        handle_water_test_delete,
+        schema=WATER_TEST_DELETE_SCHEMA,
     )

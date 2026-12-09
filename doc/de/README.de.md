@@ -248,6 +248,8 @@ Und das Gerät *ReefTank catalog*:
 | `reeftank.monitoring_configure` | Wählt die überwachten Entitäten und die Schwellen |
 | `reeftank.monitoring_reset` | Verwirft den Verlauf, um neu zu lernen (neue Sonde) |
 | `reeftank.water_test` | Erfasst das Ergebnis eines Wassertests (Parameter, Wert, Datum, falls nicht jetzt) |
+| `reeftank.water_test_update` | Korrigiert Wert und/oder Datum eines gespeicherten Ergebnisses (`at` wie vom Chemie-Sensor aufgeführt) |
+| `reeftank.water_test_delete` | Entfernt ein gespeichertes Ergebnis (fehlerhafter Test) |
 
 `aquarium` ist Name, ID oder Geräte-ID des Aquariums.
 

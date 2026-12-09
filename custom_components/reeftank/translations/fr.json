@@ -229,6 +229,9 @@
     },
     "unknown_source": {
       "message": "Source de nourrissage inconnue : {source}."
+    },
+    "unknown_test": {
+      "message": "Aucun test {parameter} enregistré le {at}."
     }
   },
   "selector": {
@@ -440,6 +443,50 @@
         "at": {
           "name": "Mesuré le",
           "description": "Quand le test a été réalisé (maintenant si vide)."
+        }
+      }
+    },
+    "water_test_update": {
+      "name": "Corriger un test d'eau",
+      "description": "Corrige la valeur et/ou la date d'un résultat de test d'eau enregistré.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Nom, id ou id d'appareil de l'aquarium."
+        },
+        "parameter": {
+          "name": "Paramètre",
+          "description": "La chimie du résultat."
+        },
+        "at": {
+          "name": "Mesuré le",
+          "description": "Date du résultat à modifier, telle que listée par le capteur de la chimie."
+        },
+        "value": {
+          "name": "Nouvelle valeur",
+          "description": "La valeur corrigée, dans l'unité du paramètre (inchangée si vide)."
+        },
+        "new_at": {
+          "name": "Nouvelle date",
+          "description": "La date corrigée du test (inchangée si vide)."
+        }
+      }
+    },
+    "water_test_delete": {
+      "name": "Supprimer un test d'eau",
+      "description": "Supprime un résultat de test d'eau enregistré (test raté).",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Nom, id ou id d'appareil de l'aquarium."
+        },
+        "parameter": {
+          "name": "Paramètre",
+          "description": "La chimie du résultat."
+        },
+        "at": {
+          "name": "Mesuré le",
+          "description": "Date du résultat à modifier, telle que listée par le capteur de la chimie."
         }
       }
     }

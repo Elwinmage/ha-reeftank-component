@@ -248,6 +248,8 @@ And the *ReefTank catalog* device:
 | `reeftank.monitoring_configure` | Chooses the monitored entities and the thresholds |
 | `reeftank.monitoring_reset` | Forgets the history to learn again (new probe) |
 | `reeftank.water_test` | Records the result of a water test (parameter, value, date if not now) |
+| `reeftank.water_test_update` | Corrects the value and/or the date of a recorded result (`at` as the chemistry sensor lists it) |
+| `reeftank.water_test_delete` | Removes a recorded result (a test done wrong) |
 
 `aquarium` is the aquarium's name, id or device id.
 

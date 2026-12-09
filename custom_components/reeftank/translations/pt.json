@@ -229,6 +229,9 @@
     },
     "unknown_source": {
       "message": "Fonte de alimentação desconhecida: {source}."
+    },
+    "unknown_test": {
+      "message": "Nenhum teste de {parameter} registado em {at}."
     }
   },
   "selector": {
@@ -440,6 +443,50 @@
         "at": {
           "name": "Medido em",
           "description": "Quando o teste foi realizado (agora se vazio)."
+        }
+      }
+    },
+    "water_test_update": {
+      "name": "Corrigir um teste de água",
+      "description": "Corrige o valor e/ou a data de um resultado de teste de água registado.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquário",
+          "description": "Nome, id ou id do dispositivo do aquário."
+        },
+        "parameter": {
+          "name": "Parâmetro",
+          "description": "A química do resultado."
+        },
+        "at": {
+          "name": "Medido em",
+          "description": "Data do resultado a alterar, tal como listada pelo sensor da química."
+        },
+        "value": {
+          "name": "Novo valor",
+          "description": "O valor corrigido, na unidade do parâmetro (inalterado se vazio)."
+        },
+        "new_at": {
+          "name": "Nova data",
+          "description": "A data corrigida do teste (inalterada se vazia)."
+        }
+      }
+    },
+    "water_test_delete": {
+      "name": "Eliminar um teste de água",
+      "description": "Remove um resultado de teste de água registado (teste falhado).",
+      "fields": {
+        "aquarium": {
+          "name": "Aquário",
+          "description": "Nome, id ou id do dispositivo do aquário."
+        },
+        "parameter": {
+          "name": "Parâmetro",
+          "description": "A química do resultado."
+        },
+        "at": {
+          "name": "Medido em",
+          "description": "Data do resultado a alterar, tal como listada pelo sensor da química."
         }
       }
     }

@@ -72,6 +72,15 @@
     },
     "monitoring_reset": {
       "service": "mdi:restart"
+    },
+    "water_test": {
+      "service": "mdi:test-tube"
+    },
+    "water_test_update": {
+      "service": "mdi:pencil-outline"
+    },
+    "water_test_delete": {
+      "service": "mdi:delete-outline"
     }
   }
 }

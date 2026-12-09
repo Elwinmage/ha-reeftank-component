@@ -575,3 +575,14 @@ async def test_kh_tests_survive_a_restart(
     monitor = entry.runtime_data.monitoring._monitors["a1b2"]
     assert [value for _at, value in monitor.kh_tests] == [8.0]
     assert monitor.kh_entity == KH
+
+
+def test_monitor_update_test_onto_another_replaces_it() -> None:
+    """A test moved onto the date of another keeps one value per date."""
+    monitor = Monitor()
+    monitor.record_test("kh", 100.0, 7.5, 100)
+    monitor.record_test("kh", 200.0, 8.0, 100)
+    assert monitor.update_test("kh", 100.4, None, 200.0)
+    assert monitor.recorded("kh") == [(200.0, 7.5)]
+    assert not monitor.update_test("kh", 300.0, 8.1, None)
+    assert not monitor.delete_test("ca", 100.0)

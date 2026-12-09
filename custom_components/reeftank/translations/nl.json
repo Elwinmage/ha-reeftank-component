@@ -229,6 +229,9 @@
     },
     "unknown_source": {
       "message": "Onbekende voederbron: {source}."
+    },
+    "unknown_test": {
+      "message": "Geen {parameter}-test vastgelegd op {at}."
     }
   },
   "selector": {
@@ -440,6 +443,50 @@
         "at": {
           "name": "Gemeten op",
           "description": "Wanneer de test is uitgevoerd (nu indien leeg)."
+        }
+      }
+    },
+    "water_test_update": {
+      "name": "Watertest corrigeren",
+      "description": "Corrigeert de waarde en/of de datum van een vastgelegd watertestresultaat.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Naam, id of apparaat-id van het aquarium."
+        },
+        "parameter": {
+          "name": "Parameter",
+          "description": "De chemie van het resultaat."
+        },
+        "at": {
+          "name": "Gemeten op",
+          "description": "Tijdstip van het te wijzigen resultaat, zoals de chemiesensor het toont."
+        },
+        "value": {
+          "name": "Nieuwe waarde",
+          "description": "De gecorrigeerde waarde, in de eenheid van de parameter (leeg: ongewijzigd)."
+        },
+        "new_at": {
+          "name": "Nieuwe datum",
+          "description": "De gecorrigeerde datum van de test (leeg: ongewijzigd)."
+        }
+      }
+    },
+    "water_test_delete": {
+      "name": "Watertest verwijderen",
+      "description": "Verwijdert een vastgelegd watertestresultaat (mislukte test).",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Naam, id of apparaat-id van het aquarium."
+        },
+        "parameter": {
+          "name": "Parameter",
+          "description": "De chemie van het resultaat."
+        },
+        "at": {
+          "name": "Gemeten op",
+          "description": "Tijdstip van het te wijzigen resultaat, zoals de chemiesensor het toont."
         }
       }
     }

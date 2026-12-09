@@ -345,7 +345,9 @@ exist yet: the editor gives a new aquarium its id before saving it.
 | `reeftank.livestock_remove` | `aquarium`, `line_id` or `species`, `count?` | Decreases a line (losses, rehoming); removes it at 0 |
 | `reeftank.monitoring_configure` | `aquarium`, any field of `monitoring` (§18) | Changes the fields given |
 | `reeftank.monitoring_reset` | `aquarium`, `channel?` | Forgets the history, of one measure or all |
-| `reeftank.water_test` | `aquarium`, `parameter`, `value`, `at?` | Records a water test of a chemistry (`kh`, `ca`, `mg`, `k`, `sr`, `i`, `fe`, `no3`, `po4`, `salinity`), now or at `at` |
+| `reeftank.water_test` | `aquarium`, `parameter`, `value`, `at?` | Records a water test of a chemistry (`kh`, `ca`, `mg`, `k`, `sr`, `i`, `fe`, `no2`, `no3`, `po4`, `salinity`), now or at `at` |
+| `reeftank.water_test_update` | `aquarium`, `parameter`, `at`, `value?`, `new_at?` | Corrects a recorded test, named by the date its chemistry sensor lists (to the second) |
+| `reeftank.water_test_delete` | `aquarium`, `parameter`, `at` | Removes a recorded test (a test done wrong) |
 
 `aquarium` is the aquarium's id, its name or its device id.
 
@@ -399,7 +401,8 @@ removed with it (unique ids derived from the aquarium id).
 - `event.<tank>_feeding` is an `EventEntity`: its state *is* the last trigger
   time, restored across restarts, usable in automations.
 - The chemistry sensors hold the tests entered by hand (`reeftank.water_test`,
-  or the card), one sensor per chemistry and not per dosing head: the last 100
+  or the card; corrected or removed with `water_test_update` and
+  `water_test_delete`), one sensor per chemistry and not per dosing head: the last 100
   tests of each are kept. Their name is the symbol of the chemistry (KH, Ca…),
   the same in every language; a reader finds them by the `reef_parameter`
   attribute rather than by their entity id. Like `water_volume`, they carry

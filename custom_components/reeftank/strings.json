@@ -229,6 +229,9 @@
     },
     "unknown_source": {
       "message": "Unknown feeding source: {source}."
+    },
+    "unknown_test": {
+      "message": "No {parameter} test recorded at {at}."
     }
   },
   "selector": {
@@ -440,6 +443,50 @@
         "at": {
           "name": "Measured at",
           "description": "When the test was taken (now when empty)."
+        }
+      }
+    },
+    "water_test_update": {
+      "name": "Correct a water test",
+      "description": "Corrects the value and/or the date of a recorded water-test result.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Name, id or device id of the aquarium."
+        },
+        "parameter": {
+          "name": "Parameter",
+          "description": "The chemistry of the result."
+        },
+        "at": {
+          "name": "Measured at",
+          "description": "When the result to change was taken, as listed by the chemistry sensor."
+        },
+        "value": {
+          "name": "New value",
+          "description": "The corrected value, in the parameter's unit (unchanged when empty)."
+        },
+        "new_at": {
+          "name": "New date",
+          "description": "The corrected date of the test (unchanged when empty)."
+        }
+      }
+    },
+    "water_test_delete": {
+      "name": "Delete a water test",
+      "description": "Removes a recorded water-test result (a test done wrong).",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Name, id or device id of the aquarium."
+        },
+        "parameter": {
+          "name": "Parameter",
+          "description": "The chemistry of the result."
+        },
+        "at": {
+          "name": "Measured at",
+          "description": "When the result to change was taken, as listed by the chemistry sensor."
         }
       }
     }

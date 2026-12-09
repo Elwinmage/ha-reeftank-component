@@ -220,6 +220,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Chooses the monitored entities and the thresholds",
         "sv_reset": "Forgets the history to learn again (new probe)",
         "sv_test": "Records the result of a water test (parameter, value, date if not now)",
+        "sv_test_update": "Corrects the value and/or the date of a recorded result (`at` as the chemistry sensor lists it)",
+        "sv_test_delete": "Removes a recorded result (a test done wrong)",
         "entities_title": "Entities",
         "entities_body": "Each aquarium is a device with:",
         "h_entity": "Entity",
@@ -342,6 +344,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Choisit les entités surveillées et les seuils",
         "sv_reset": "Oublie l'historique pour réapprendre (nouvelle sonde)",
         "sv_test": "Enregistre le résultat d'un test d'eau (paramètre, valeur, date si ce n'est pas maintenant)",
+        "sv_test_update": "Corrige la valeur et/ou la date d'un résultat enregistré (`at` tel que listé par le capteur de la chimie)",
+        "sv_test_delete": "Supprime un résultat enregistré (test raté)",
         "entities_title": "Entités",
         "entities_body": "Chaque aquarium est un appareil avec :",
         "h_entity": "Entité",
@@ -464,6 +468,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Wählt die überwachten Entitäten und die Schwellen",
         "sv_reset": "Verwirft den Verlauf, um neu zu lernen (neue Sonde)",
         "sv_test": "Erfasst das Ergebnis eines Wassertests (Parameter, Wert, Datum, falls nicht jetzt)",
+        "sv_test_update": "Korrigiert Wert und/oder Datum eines gespeicherten Ergebnisses (`at` wie vom Chemie-Sensor aufgeführt)",
+        "sv_test_delete": "Entfernt ein gespeichertes Ergebnis (fehlerhafter Test)",
         "entities_title": "Entitäten",
         "entities_body": "Jedes Aquarium ist ein Gerät mit:",
         "h_entity": "Entität",
@@ -586,6 +592,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Elige las entidades vigiladas y los umbrales",
         "sv_reset": "Olvida el historial para volver a aprender (sonda nueva)",
         "sv_test": "Registra el resultado de una prueba de agua (parámetro, valor, fecha si no es ahora)",
+        "sv_test_update": "Corrige el valor y/o la fecha de un resultado registrado (`at` tal como lo lista el sensor de la química)",
+        "sv_test_delete": "Elimina un resultado registrado (prueba fallida)",
         "entities_title": "Entidades",
         "entities_body": "Cada acuario es un dispositivo con:",
         "h_entity": "Entidad",
@@ -708,6 +716,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Sceglie le entità monitorate e le soglie",
         "sv_reset": "Dimentica lo storico per imparare di nuovo (nuova sonda)",
         "sv_test": "Registra il risultato di un test dell'acqua (parametro, valore, data se non è adesso)",
+        "sv_test_update": "Corregge il valore e/o la data di un risultato registrato (`at` come elencato dal sensore della chimica)",
+        "sv_test_delete": "Rimuove un risultato registrato (test errato)",
         "entities_title": "Entità",
         "entities_body": "Ogni acquario è un dispositivo con:",
         "h_entity": "Entità",
@@ -830,6 +840,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Kiest de bewaakte entiteiten en de drempels",
         "sv_reset": "Vergeet de geschiedenis om opnieuw te leren (nieuwe sonde)",
         "sv_test": "Legt het resultaat van een watertest vast (parameter, waarde, datum als het niet nu is)",
+        "sv_test_update": "Corrigeert de waarde en/of de datum van een vastgelegd resultaat (`at` zoals de chemiesensor het toont)",
+        "sv_test_delete": "Verwijdert een vastgelegd resultaat (mislukte test)",
         "entities_title": "Entiteiten",
         "entities_body": "Elk aquarium is een apparaat met:",
         "h_entity": "Entiteit",
@@ -952,6 +964,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Wybiera monitorowane encje i progi",
         "sv_reset": "Zapomina historię, aby uczyć się od nowa (nowa sonda)",
         "sv_test": "Rejestruje wynik testu wody (parametr, wartość, data, jeśli nie teraz)",
+        "sv_test_update": "Poprawia wartość i/lub datę zapisanego wyniku (`at` tak, jak podaje czujnik chemii)",
+        "sv_test_delete": "Usuwa zapisany wynik (nieudany test)",
         "entities_title": "Encje",
         "entities_body": "Każde akwarium jest urządzeniem z:",
         "h_entity": "Encja",
@@ -1074,6 +1088,8 @@ T: dict[str, dict[str, str]] = {
         "sv_configure": "Escolhe as entidades monitorizadas e os limiares",
         "sv_reset": "Esquece o histórico para voltar a aprender (sonda nova)",
         "sv_test": "Regista o resultado de um teste de água (parâmetro, valor, data se não for agora)",
+        "sv_test_update": "Corrige o valor e/ou a data de um resultado registado (`at` tal como listado pelo sensor da química)",
+        "sv_test_delete": "Remove um resultado registado (teste falhado)",
         "entities_title": "Entidades",
         "entities_body": "Cada aquário é um dispositivo com:",
         "h_entity": "Entidade",
@@ -1452,6 +1468,8 @@ def render(code: str) -> str:
 | `reeftank.monitoring_configure` | {t["sv_configure"]} |
 | `reeftank.monitoring_reset` | {t["sv_reset"]} |
 | `reeftank.water_test` | {t["sv_test"]} |
+| `reeftank.water_test_update` | {t["sv_test_update"]} |
+| `reeftank.water_test_delete` | {t["sv_test_delete"]} |
 
 {t["services_note"]}
 

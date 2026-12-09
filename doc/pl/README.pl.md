@@ -248,6 +248,8 @@ Oraz urządzenie *ReefTank catalog*:
 | `reeftank.monitoring_configure` | Wybiera monitorowane encje i progi |
 | `reeftank.monitoring_reset` | Zapomina historię, aby uczyć się od nowa (nowa sonda) |
 | `reeftank.water_test` | Rejestruje wynik testu wody (parametr, wartość, data, jeśli nie teraz) |
+| `reeftank.water_test_update` | Poprawia wartość i/lub datę zapisanego wyniku (`at` tak, jak podaje czujnik chemii) |
+| `reeftank.water_test_delete` | Usuwa zapisany wynik (nieudany test) |
 
 `aquarium` to nazwa, id lub id urządzenia akwarium.
 

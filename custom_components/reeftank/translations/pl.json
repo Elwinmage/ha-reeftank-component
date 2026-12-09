@@ -229,6 +229,9 @@
     },
     "unknown_source": {
       "message": "Nieznane źródło karmienia: {source}."
+    },
+    "unknown_test": {
+      "message": "Brak testu {parameter} zapisanego {at}."
     }
   },
   "selector": {
@@ -440,6 +443,50 @@
         "at": {
           "name": "Zmierzono",
           "description": "Kiedy wykonano test (teraz, jeśli puste)."
+        }
+      }
+    },
+    "water_test_update": {
+      "name": "Popraw test wody",
+      "description": "Poprawia wartość i/lub datę zapisanego wyniku testu wody.",
+      "fields": {
+        "aquarium": {
+          "name": "Akwarium",
+          "description": "Nazwa, id lub id urządzenia akwarium."
+        },
+        "parameter": {
+          "name": "Parametr",
+          "description": "Chemia wyniku."
+        },
+        "at": {
+          "name": "Zmierzono",
+          "description": "Data wyniku do zmiany, tak jak podaje ją czujnik chemii."
+        },
+        "value": {
+          "name": "Nowa wartość",
+          "description": "Poprawiona wartość w jednostce parametru (pusta: bez zmian)."
+        },
+        "new_at": {
+          "name": "Nowa data",
+          "description": "Poprawiona data testu (pusta: bez zmian)."
+        }
+      }
+    },
+    "water_test_delete": {
+      "name": "Usuń test wody",
+      "description": "Usuwa zapisany wynik testu wody (nieudany test).",
+      "fields": {
+        "aquarium": {
+          "name": "Akwarium",
+          "description": "Nazwa, id lub id urządzenia akwarium."
+        },
+        "parameter": {
+          "name": "Parametr",
+          "description": "Chemia wyniku."
+        },
+        "at": {
+          "name": "Zmierzono",
+          "description": "Data wyniku do zmiany, tak jak podaje ją czujnik chemii."
         }
       }
     }

@@ -248,6 +248,8 @@ En het apparaat *ReefTank catalog*:
 | `reeftank.monitoring_configure` | Kiest de bewaakte entiteiten en de drempels |
 | `reeftank.monitoring_reset` | Vergeet de geschiedenis om opnieuw te leren (nieuwe sonde) |
 | `reeftank.water_test` | Legt het resultaat van een watertest vast (parameter, waarde, datum als het niet nu is) |
+| `reeftank.water_test_update` | Corrigeert de waarde en/of de datum van een vastgelegd resultaat (`at` zoals de chemiesensor het toont) |
+| `reeftank.water_test_delete` | Verwijdert een vastgelegd resultaat (mislukte test) |
 
 `aquarium` is de naam, het id of het apparaat-id van het aquarium.
 

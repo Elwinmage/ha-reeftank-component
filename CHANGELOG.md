@@ -1,5 +1,10 @@
 # Unreleased
 
+- Water tests: new `water_test_update` and `water_test_delete` actions, to
+  correct (value and/or date) or remove a recorded result, named by its
+  chemistry and the date the chemistry sensor lists (to the second). The
+  reef card's test history offers edit and delete for reeftank results too.
+
 - Water tests: new `no2` chemistry (nitrite, ppm), like the others a
   sensor of its own and an option of the `water_test` action. It has no
   regulation entry in the catalog, so no ReefDose head can be set to it.
