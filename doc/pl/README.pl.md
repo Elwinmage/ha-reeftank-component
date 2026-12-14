@@ -250,6 +250,8 @@ Oraz urządzenie *ReefTank catalog*:
 | `reeftank.water_test` | Rejestruje wynik testu wody (parametr, wartość, data, jeśli nie teraz) |
 | `reeftank.water_test_update` | Poprawia wartość i/lub datę zapisanego wyniku (`at` tak, jak podaje czujnik chemii) |
 | `reeftank.water_test_delete` | Usuwa zapisany wynik (nieudany test) |
+| `reeftank.dose_advice` | Podaje ostatni test danej chemii z trendem i dawką proponowaną przez każdą pompę w dozowaniu wspomaganym; `water_test` odpowiada tym samym, gdy zażądano odpowiedzi |
+| `reeftank.dose_apply` | Wysyła proponowaną dawkę do jej pompy dozującej (`advice`: id zwrócone z propozycją) |
 
 `aquarium` to nazwa, id lub id urządzenia akwarium.
 

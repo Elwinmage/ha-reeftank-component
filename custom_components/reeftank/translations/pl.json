@@ -218,6 +218,9 @@
     "catalog_unknown": {
       "message": "Najnowsza wersja katalogu nie jest jeszcze znana (brak połączenia z GitHub?)."
     },
+    "dose_not_applied": {
+      "message": "Dawka nie została zastosowana ({status}). {message}"
+    },
     "not_loaded": {
       "message": "ReefTank nie jest skonfigurowany."
     },
@@ -426,7 +429,7 @@
     },
     "water_test": {
       "name": "Zapisz test wody",
-      "description": "Zapisuje ręcznie wprowadzony wynik testu wody dla parametru chemicznego akwarium.",
+      "description": "Rejestruje ręcznie wprowadzony wynik testu wody dla chemii akwarium. Gdy zażądano odpowiedzi, zwraca trend względem poprzedniego wyniku oraz dawkę proponowaną przez każdą pompę w dozowaniu wspomaganym.",
       "fields": {
         "aquarium": {
           "name": "Akwarium",
@@ -443,6 +446,30 @@
         "at": {
           "name": "Zmierzono",
           "description": "Kiedy wykonano test (teraz, jeśli puste)."
+        }
+      }
+    },
+    "dose_advice": {
+      "name": "Pobierz poradę dotyczącą dawki",
+      "description": "Zwraca ostatni test wody danej chemii z jego trendem oraz dawką, którą wylicza z niego każda pompa w dozowaniu wspomaganym. Nic nie jest zapisywane ani zmieniane.",
+      "fields": {
+        "aquarium": {
+          "name": "Akwarium",
+          "description": "Nazwa, id lub id urządzenia akwarium."
+        },
+        "parameter": {
+          "name": "Parametr",
+          "description": "Chemia, której dotyczy porada."
+        }
+      }
+    },
+    "dose_apply": {
+      "name": "Zastosuj proponowaną dawkę",
+      "description": "Wysyła proponowaną dawkę do jej pompy dozującej. Odpowiedź informuje, czy została zastosowana.",
+      "fields": {
+        "advice": {
+          "name": "Porada",
+          "description": "Id porady, tak jak zostało z nią zwrócone."
         }
       }
     },

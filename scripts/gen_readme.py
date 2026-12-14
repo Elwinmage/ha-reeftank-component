@@ -222,6 +222,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Records the result of a water test (parameter, value, date if not now)",
         "sv_test_update": "Corrects the value and/or the date of a recorded result (`at` as the chemistry sensor lists it)",
         "sv_test_delete": "Removes a recorded result (a test done wrong)",
+        "sv_dose_advice": "Gives the last test of a chemistry with its trend and the dose each assisted doser proposes; `water_test` answers the same when a response is asked for",
+        "sv_dose_apply": "Sends a proposed dose to its doser (`advice`: the id returned with the proposal)",
         "entities_title": "Entities",
         "entities_body": "Each aquarium is a device with:",
         "h_entity": "Entity",
@@ -346,6 +348,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Enregistre le résultat d'un test d'eau (paramètre, valeur, date si ce n'est pas maintenant)",
         "sv_test_update": "Corrige la valeur et/ou la date d'un résultat enregistré (`at` tel que listé par le capteur de la chimie)",
         "sv_test_delete": "Supprime un résultat enregistré (test raté)",
+        "sv_dose_advice": "Donne le dernier test d'une chimie avec sa tendance et la dose que propose chaque pompe en dosage assisté ; `water_test` répond la même chose quand une réponse est demandée",
+        "sv_dose_apply": "Envoie une dose proposée à sa pompe doseuse (`advice` : l'identifiant renvoyé avec la proposition)",
         "entities_title": "Entités",
         "entities_body": "Chaque aquarium est un appareil avec :",
         "h_entity": "Entité",
@@ -470,6 +474,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Erfasst das Ergebnis eines Wassertests (Parameter, Wert, Datum, falls nicht jetzt)",
         "sv_test_update": "Korrigiert Wert und/oder Datum eines gespeicherten Ergebnisses (`at` wie vom Chemie-Sensor aufgeführt)",
         "sv_test_delete": "Entfernt ein gespeichertes Ergebnis (fehlerhafter Test)",
+        "sv_dose_advice": "Liefert den letzten Test einer Chemie mit Trend und der Dosis, die jede Dosierpumpe im Assistenzmodus vorschlägt; `water_test` antwortet dasselbe, wenn eine Antwort angefordert wird",
+        "sv_dose_apply": "Sendet eine vorgeschlagene Dosis an ihre Dosierpumpe (`advice`: die mit dem Vorschlag gelieferte ID)",
         "entities_title": "Entitäten",
         "entities_body": "Jedes Aquarium ist ein Gerät mit:",
         "h_entity": "Entität",
@@ -594,6 +600,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Registra el resultado de una prueba de agua (parámetro, valor, fecha si no es ahora)",
         "sv_test_update": "Corrige el valor y/o la fecha de un resultado registrado (`at` tal como lo lista el sensor de la química)",
         "sv_test_delete": "Elimina un resultado registrado (prueba fallida)",
+        "sv_dose_advice": "Da la última prueba de una química con su tendencia y la dosis que propone cada dosificadora en dosificación asistida; `water_test` responde lo mismo cuando se pide una respuesta",
+        "sv_dose_apply": "Envía una dosis propuesta a su dosificadora (`advice`: el id devuelto con la propuesta)",
         "entities_title": "Entidades",
         "entities_body": "Cada acuario es un dispositivo con:",
         "h_entity": "Entidad",
@@ -718,6 +726,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Registra il risultato di un test dell'acqua (parametro, valore, data se non è adesso)",
         "sv_test_update": "Corregge il valore e/o la data di un risultato registrato (`at` come elencato dal sensore della chimica)",
         "sv_test_delete": "Rimuove un risultato registrato (test errato)",
+        "sv_dose_advice": "Dà l'ultimo test di una chimica con la tendenza e la dose proposta da ogni dosatrice in dosaggio assistito; `water_test` risponde lo stesso quando viene chiesta una risposta",
+        "sv_dose_apply": "Invia una dose proposta alla sua dosatrice (`advice`: l'id restituito con la proposta)",
         "entities_title": "Entità",
         "entities_body": "Ogni acquario è un dispositivo con:",
         "h_entity": "Entità",
@@ -842,6 +852,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Legt het resultaat van een watertest vast (parameter, waarde, datum als het niet nu is)",
         "sv_test_update": "Corrigeert de waarde en/of de datum van een vastgelegd resultaat (`at` zoals de chemiesensor het toont)",
         "sv_test_delete": "Verwijdert een vastgelegd resultaat (mislukte test)",
+        "sv_dose_advice": "Geeft de laatste test van een chemie met de trend en de dosis die elke doseerpomp in geassisteerde modus voorstelt; `water_test` antwoordt hetzelfde wanneer een antwoord wordt gevraagd",
+        "sv_dose_apply": "Stuurt een voorgestelde dosis naar de doseerpomp (`advice`: de id die bij het voorstel is teruggegeven)",
         "entities_title": "Entiteiten",
         "entities_body": "Elk aquarium is een apparaat met:",
         "h_entity": "Entiteit",
@@ -966,6 +978,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Rejestruje wynik testu wody (parametr, wartość, data, jeśli nie teraz)",
         "sv_test_update": "Poprawia wartość i/lub datę zapisanego wyniku (`at` tak, jak podaje czujnik chemii)",
         "sv_test_delete": "Usuwa zapisany wynik (nieudany test)",
+        "sv_dose_advice": "Podaje ostatni test danej chemii z trendem i dawką proponowaną przez każdą pompę w dozowaniu wspomaganym; `water_test` odpowiada tym samym, gdy zażądano odpowiedzi",
+        "sv_dose_apply": "Wysyła proponowaną dawkę do jej pompy dozującej (`advice`: id zwrócone z propozycją)",
         "entities_title": "Encje",
         "entities_body": "Każde akwarium jest urządzeniem z:",
         "h_entity": "Encja",
@@ -1090,6 +1104,8 @@ T: dict[str, dict[str, str]] = {
         "sv_test": "Regista o resultado de um teste de água (parâmetro, valor, data se não for agora)",
         "sv_test_update": "Corrige o valor e/ou a data de um resultado registado (`at` tal como listado pelo sensor da química)",
         "sv_test_delete": "Remove um resultado registado (teste falhado)",
+        "sv_dose_advice": "Dá o último teste de uma química com a tendência e a dose que cada doseadora em dosagem assistida propõe; `water_test` responde o mesmo quando é pedida uma resposta",
+        "sv_dose_apply": "Envia uma dose proposta à sua doseadora (`advice`: o id devolvido com a proposta)",
         "entities_title": "Entidades",
         "entities_body": "Cada aquário é um dispositivo com:",
         "h_entity": "Entidade",
@@ -1470,6 +1486,8 @@ def render(code: str) -> str:
 | `reeftank.water_test` | {t["sv_test"]} |
 | `reeftank.water_test_update` | {t["sv_test_update"]} |
 | `reeftank.water_test_delete` | {t["sv_test_delete"]} |
+| `reeftank.dose_advice` | {t["sv_dose_advice"]} |
+| `reeftank.dose_apply` | {t["sv_dose_apply"]} |
 
 {t["services_note"]}
 

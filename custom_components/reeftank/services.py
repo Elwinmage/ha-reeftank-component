@@ -1,4 +1,8 @@
-"""Services: feeding and inventory changes from automations or scripts."""
+"""Services: feeding, inventory and water tests from automations or scripts.
+
+Recording a water test can answer with what to make of it (its trend, the
+dose each doser proposes): see ``advice``.
+"""
 
 from __future__ import annotations
 
@@ -6,13 +10,21 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 import homeassistant.helpers.config_validation as cv
-from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
+from .advice import async_apply_advice, async_test_report
 from .compat import vol
 from .const import (
+    ATTR_ADVICE,
     ATTR_AQUARIUM,
     ATTR_AT,
     ATTR_CHANNEL,
@@ -31,6 +43,8 @@ from .const import (
     CHEMISTRIES,
     DOMAIN,
     FEED_MANUAL,
+    SERVICE_DOSE_ADVICE,
+    SERVICE_DOSE_APPLY,
     SERVICE_FEED,
     SERVICE_LIVESTOCK_ADD,
     SERVICE_LIVESTOCK_REMOVE,
@@ -112,6 +126,17 @@ WATER_TEST_SCHEMA = vol.Schema(
         vol.Optional(ATTR_AT): cv.datetime,
     }
 )
+
+# The last test of a chemistry, with its trend and the doses advised from it
+DOSE_ADVICE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_AQUARIUM): cv.string,
+        vol.Required(ATTR_PARAMETER): vol.In(CHEMISTRIES),
+    }
+)
+
+# An advice is named by the id it came with
+DOSE_APPLY_SCHEMA = vol.Schema({vol.Required(ATTR_ADVICE): cv.string})
 
 # A recorded test is named by its chemistry and the date it was taken (to
 # the second), as the chemistry sensor lists it.
@@ -243,14 +268,45 @@ def async_register_services(hass: HomeAssistant) -> None:
         aquarium_id = _resolve(hass, data, call.data[ATTR_AQUARIUM])
         await data.monitoring.async_reset(aquarium_id, call.data.get(ATTR_CHANNEL))
 
-    async def handle_water_test(call: ServiceCall) -> None:
+    async def handle_water_test(call: ServiceCall) -> ServiceResponse:
         data = _runtime(hass)
         aquarium_id = _resolve(hass, data, call.data[ATTR_AQUARIUM])
+        parameter = call.data[ATTR_PARAMETER]
         at = call.data.get(ATTR_AT)
         at = dt_util.as_utc(at) if at is not None else dt_util.utcnow()
         data.monitoring.async_record_test(
-            aquarium_id, call.data[ATTR_PARAMETER], call.data[ATTR_VALUE], at
+            aquarium_id, parameter, call.data[ATTR_VALUE], at
         )
+        if not call.return_response:
+            return None
+        # The caller wants to know what to make of the result
+        return await async_test_report(
+            hass, data, aquarium_id, parameter, at.timestamp()
+        )
+
+    async def handle_dose_advice(call: ServiceCall) -> ServiceResponse:
+        data = _runtime(hass)
+        aquarium_id = _resolve(hass, data, call.data[ATTR_AQUARIUM])
+        return await async_test_report(
+            hass, data, aquarium_id, call.data[ATTR_PARAMETER]
+        )
+
+    async def handle_dose_apply(call: ServiceCall) -> ServiceResponse:
+        result = await async_apply_advice(hass, call.data[ATTR_ADVICE])
+        if call.return_response:
+            return result
+        # Nobody reads the answer: a dose that was not applied must not pass
+        # for one that was
+        if not result["applied"]:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="dose_not_applied",
+                translation_placeholders={
+                    "status": result["status"],
+                    "message": result["message"] or "",
+                },
+            )
+        return None
 
     async def handle_water_test_update(call: ServiceCall) -> None:
         data = _runtime(hass)
@@ -292,7 +348,25 @@ def async_register_services(hass: HomeAssistant) -> None:
         DOMAIN, SERVICE_MONITORING_RESET, handle_reset, schema=RESET_SCHEMA
     )
     hass.services.async_register(
-        DOMAIN, SERVICE_WATER_TEST, handle_water_test, schema=WATER_TEST_SCHEMA
+        DOMAIN,
+        SERVICE_WATER_TEST,
+        handle_water_test,
+        schema=WATER_TEST_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DOSE_ADVICE,
+        handle_dose_advice,
+        schema=DOSE_ADVICE_SCHEMA,
+        supports_response=SupportsResponse.ONLY,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DOSE_APPLY,
+        handle_dose_apply,
+        schema=DOSE_APPLY_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN,

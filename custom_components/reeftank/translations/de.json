@@ -218,6 +218,9 @@
     "catalog_unknown": {
       "message": "Die neueste Katalogversion ist noch nicht bekannt (keine Verbindung zu GitHub?)."
     },
+    "dose_not_applied": {
+      "message": "Die Dosis wurde nicht angewendet ({status}). {message}"
+    },
     "not_loaded": {
       "message": "ReefTank ist nicht eingerichtet."
     },
@@ -426,7 +429,7 @@
     },
     "water_test": {
       "name": "Wassertest aufzeichnen",
-      "description": "Zeichnet ein manuell eingegebenes Wassertest-Ergebnis für einen Wasserwert des Aquariums auf.",
+      "description": "Erfasst ein von Hand eingegebenes Wassertestergebnis für eine Chemie des Aquariums. Wird eine Antwort angefordert, enthält sie den Trend gegenüber dem vorherigen Ergebnis und die Dosis, die jede Dosierpumpe im Assistenzmodus vorschlägt.",
       "fields": {
         "aquarium": {
           "name": "Aquarium",
@@ -443,6 +446,30 @@
         "at": {
           "name": "Gemessen am",
           "description": "Wann der Test durchgeführt wurde (jetzt, wenn leer)."
+        }
+      }
+    },
+    "dose_advice": {
+      "name": "Dosierempfehlung abrufen",
+      "description": "Gibt den letzten Wassertest einer Chemie mit seinem Trend und der Dosis zurück, die jede Dosierpumpe im Assistenzmodus daraus ableitet. Nichts wird erfasst oder geändert.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Name, ID oder Geräte-ID des Aquariums."
+        },
+        "parameter": {
+          "name": "Parameter",
+          "description": "Die Chemie, für die die Empfehlung gilt."
+        }
+      }
+    },
+    "dose_apply": {
+      "name": "Vorgeschlagene Dosis anwenden",
+      "description": "Sendet eine vorgeschlagene Dosis an ihre Dosierpumpe. Die Antwort gibt an, ob sie angewendet wurde.",
+      "fields": {
+        "advice": {
+          "name": "Empfehlung",
+          "description": "Die ID der Empfehlung, wie sie mit ihr zurückgegeben wurde."
         }
       }
     },

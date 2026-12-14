@@ -218,6 +218,9 @@
     "catalog_unknown": {
       "message": "L'ultima versione del catalogo non è ancora nota (nessuna connessione a GitHub?)."
     },
+    "dose_not_applied": {
+      "message": "La dose non è stata applicata ({status}). {message}"
+    },
     "not_loaded": {
       "message": "ReefTank non è configurato."
     },
@@ -426,7 +429,7 @@
     },
     "water_test": {
       "name": "Registra un test dell'acqua",
-      "description": "Registra un risultato di test dell'acqua inserito manualmente per un parametro chimico dell'acquario.",
+      "description": "Registra un risultato di test dell'acqua inserito a mano per una chimica dell'acquario. Se viene chiesta una risposta, restituisce la tendenza rispetto al risultato precedente e la dose proposta da ogni dosatrice in dosaggio assistito.",
       "fields": {
         "aquarium": {
           "name": "Acquario",
@@ -443,6 +446,30 @@
         "at": {
           "name": "Misurato il",
           "description": "Quando è stato eseguito il test (ora se vuoto)."
+        }
+      }
+    },
+    "dose_advice": {
+      "name": "Ottieni il consiglio di dose",
+      "description": "Restituisce l'ultimo test dell'acqua di una chimica con la sua tendenza e la dose che ogni dosatrice in dosaggio assistito ne ricava. Nulla viene registrato o modificato.",
+      "fields": {
+        "aquarium": {
+          "name": "Acquario",
+          "description": "Nome, id o id dispositivo dell'acquario."
+        },
+        "parameter": {
+          "name": "Parametro",
+          "description": "La chimica a cui si riferisce il consiglio."
+        }
+      }
+    },
+    "dose_apply": {
+      "name": "Applica una dose proposta",
+      "description": "Invia una dose proposta alla sua dosatrice. La risposta indica se è stata applicata.",
+      "fields": {
+        "advice": {
+          "name": "Consiglio",
+          "description": "L'id del consiglio, come restituito con esso."
         }
       }
     },

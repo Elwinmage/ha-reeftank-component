@@ -218,6 +218,9 @@
     "catalog_unknown": {
       "message": "De nieuwste catalogusversie is nog niet bekend (geen verbinding met GitHub?)."
     },
+    "dose_not_applied": {
+      "message": "De dosis is niet toegepast ({status}). {message}"
+    },
     "not_loaded": {
       "message": "ReefTank is niet ingesteld."
     },
@@ -426,7 +429,7 @@
     },
     "water_test": {
       "name": "Watertest vastleggen",
-      "description": "Legt een handmatig ingevoerd watertestresultaat vast voor een chemische waarde van het aquarium.",
+      "description": "Legt een met de hand ingevoerd watertestresultaat vast voor een chemie van het aquarium. Als een antwoord wordt gevraagd, bevat het de trend ten opzichte van het vorige resultaat en de dosis die elke doseerpomp in geassisteerde modus voorstelt.",
       "fields": {
         "aquarium": {
           "name": "Aquarium",
@@ -443,6 +446,30 @@
         "at": {
           "name": "Gemeten op",
           "description": "Wanneer de test is uitgevoerd (nu indien leeg)."
+        }
+      }
+    },
+    "dose_advice": {
+      "name": "Doseeradvies ophalen",
+      "description": "Geeft de laatste watertest van een chemie terug met de trend en de dosis die elke doseerpomp in geassisteerde modus eruit afleidt. Er wordt niets vastgelegd of gewijzigd.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Naam, id of apparaat-id van het aquarium."
+        },
+        "parameter": {
+          "name": "Parameter",
+          "description": "De chemie waarvoor het advies geldt."
+        }
+      }
+    },
+    "dose_apply": {
+      "name": "Voorgestelde dosis toepassen",
+      "description": "Stuurt een voorgestelde dosis naar de doseerpomp. Het antwoord geeft aan of ze is toegepast.",
+      "fields": {
+        "advice": {
+          "name": "Advies",
+          "description": "De id van het advies, zoals die ermee is teruggegeven."
         }
       }
     },

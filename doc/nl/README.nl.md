@@ -250,6 +250,8 @@ En het apparaat *ReefTank catalog*:
 | `reeftank.water_test` | Legt het resultaat van een watertest vast (parameter, waarde, datum als het niet nu is) |
 | `reeftank.water_test_update` | Corrigeert de waarde en/of de datum van een vastgelegd resultaat (`at` zoals de chemiesensor het toont) |
 | `reeftank.water_test_delete` | Verwijdert een vastgelegd resultaat (mislukte test) |
+| `reeftank.dose_advice` | Geeft de laatste test van een chemie met de trend en de dosis die elke doseerpomp in geassisteerde modus voorstelt; `water_test` antwoordt hetzelfde wanneer een antwoord wordt gevraagd |
+| `reeftank.dose_apply` | Stuurt een voorgestelde dosis naar de doseerpomp (`advice`: de id die bij het voorstel is teruggegeven) |
 
 `aquarium` is de naam, het id of het apparaat-id van het aquarium.
 

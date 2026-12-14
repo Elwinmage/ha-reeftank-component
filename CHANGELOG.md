@@ -1,5 +1,18 @@
 # Unreleased
 
+- Water tests: `water_test` can answer. Called with a response, it returns
+  the trend of the result against the previous one (value, date, delta,
+  `up`/`down`/`stable`) and the dose each doser in assisted dosing proposes
+  from it (current dose, proposed dose, or "suspect result, test again").
+  Called as before, nothing changes.
+- New `dose_advice` action (the same answer for the last test recorded,
+  without recording anything) and `dose_apply` (sends a proposed dose to its
+  doser, by the id returned with the proposal; a proposal that is no longer
+  the pending one is refused).
+- Dosing integrations plug in by registering an advisor in
+  `hass.data["reeftech_dose_advisors"]` (technical reference, §5): reeftank
+  still imports nothing from them, and works the same without any.
+
 - Water tests: new `water_test_update` and `water_test_delete` actions, to
   correct (value and/or date) or remove a recorded result, named by its
   chemistry and the date the chemistry sensor lists (to the second). The

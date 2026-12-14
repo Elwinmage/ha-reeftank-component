@@ -218,6 +218,9 @@
     "catalog_unknown": {
       "message": "La dernière version du catalogue n'est pas encore connue (pas de connexion à GitHub ?)."
     },
+    "dose_not_applied": {
+      "message": "La dose n'a pas été appliquée ({status}). {message}"
+    },
     "not_loaded": {
       "message": "ReefTank n'est pas configuré."
     },
@@ -426,7 +429,7 @@
     },
     "water_test": {
       "name": "Enregistrer un test d'eau",
-      "description": "Enregistre un résultat de test d'eau saisi à la main pour un paramètre chimique de l'aquarium.",
+      "description": "Enregistre un résultat de test d'eau saisi à la main pour une chimie de l'aquarium. Avec une réponse demandée, renvoie la tendance par rapport au résultat précédent et la dose que propose chaque pompe en dosage assisté.",
       "fields": {
         "aquarium": {
           "name": "Aquarium",
@@ -443,6 +446,30 @@
         "at": {
           "name": "Mesuré le",
           "description": "Quand le test a été réalisé (maintenant si vide)."
+        }
+      }
+    },
+    "dose_advice": {
+      "name": "Obtenir le conseil de dose",
+      "description": "Renvoie le dernier test d'eau d'une chimie avec sa tendance et la dose que chaque pompe en dosage assisté en déduit. Rien n'est enregistré ni modifié.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Nom, identifiant ou identifiant d'appareil de l'aquarium."
+        },
+        "parameter": {
+          "name": "Paramètre",
+          "description": "La chimie concernée par le conseil."
+        }
+      }
+    },
+    "dose_apply": {
+      "name": "Appliquer une dose proposée",
+      "description": "Envoie une dose proposée à sa pompe doseuse. La réponse indique si elle a été appliquée.",
+      "fields": {
+        "advice": {
+          "name": "Conseil",
+          "description": "L'identifiant du conseil, tel qu'il a été renvoyé avec lui."
         }
       }
     },

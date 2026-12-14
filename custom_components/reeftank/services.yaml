@@ -269,6 +269,39 @@ water_test:
       selector:
         datetime:
 
+dose_advice:
+  fields:
+    aquarium:
+      required: true
+      example: "Reefer 425"
+      selector:
+        text:
+    parameter:
+      required: true
+      selector:
+        select:
+          translation_key: water_test_parameter
+          options:
+            - kh
+            - ca
+            - mg
+            - k
+            - sr
+            - i
+            - fe
+            - no2
+            - no3
+            - po4
+            - salinity
+
+dose_apply:
+  fields:
+    advice:
+      required: true
+      example: "redsea:01JABCDEF:2:1765188000"
+      selector:
+        text:
+
 water_test_update:
   fields:
     aquarium:

@@ -250,6 +250,8 @@ And the *ReefTank catalog* device:
 | `reeftank.water_test` | Records the result of a water test (parameter, value, date if not now) |
 | `reeftank.water_test_update` | Corrects the value and/or the date of a recorded result (`at` as the chemistry sensor lists it) |
 | `reeftank.water_test_delete` | Removes a recorded result (a test done wrong) |
+| `reeftank.dose_advice` | Gives the last test of a chemistry with its trend and the dose each assisted doser proposes; `water_test` answers the same when a response is asked for |
+| `reeftank.dose_apply` | Sends a proposed dose to its doser (`advice`: the id returned with the proposal) |
 
 `aquarium` is the aquarium's name, id or device id.
 

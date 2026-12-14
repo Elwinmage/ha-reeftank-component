@@ -218,6 +218,9 @@
     "catalog_unknown": {
       "message": "The latest catalog release is not known yet (no connection to GitHub?)."
     },
+    "dose_not_applied": {
+      "message": "The dose was not applied ({status}). {message}"
+    },
     "not_loaded": {
       "message": "ReefTank is not set up."
     },
@@ -426,7 +429,7 @@
     },
     "water_test": {
       "name": "Record a water test",
-      "description": "Records a hand-entered water-test result for a chemistry of the aquarium.",
+      "description": "Records a hand-entered water-test result for a chemistry of the aquarium. Asked for a response, it answers with the trend against the previous result and the dose each assisted doser proposes.",
       "fields": {
         "aquarium": {
           "name": "Aquarium",
@@ -443,6 +446,30 @@
         "at": {
           "name": "Measured at",
           "description": "When the test was taken (now when empty)."
+        }
+      }
+    },
+    "dose_advice": {
+      "name": "Get the dose advice",
+      "description": "Returns the last water test of a chemistry with its trend and the dose each assisted doser proposes from it. Nothing is recorded or changed.",
+      "fields": {
+        "aquarium": {
+          "name": "Aquarium",
+          "description": "Name, id or device id of the aquarium."
+        },
+        "parameter": {
+          "name": "Parameter",
+          "description": "The chemistry the advice is for."
+        }
+      }
+    },
+    "dose_apply": {
+      "name": "Apply a proposed dose",
+      "description": "Sends a proposed dose to its doser. The answer tells whether it was applied.",
+      "fields": {
+        "advice": {
+          "name": "Advice",
+          "description": "The id of the advice, as returned with it."
         }
       }
     },

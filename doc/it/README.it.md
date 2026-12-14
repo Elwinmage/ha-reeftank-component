@@ -250,6 +250,8 @@ E il dispositivo *ReefTank catalog*:
 | `reeftank.water_test` | Registra il risultato di un test dell'acqua (parametro, valore, data se non è adesso) |
 | `reeftank.water_test_update` | Corregge il valore e/o la data di un risultato registrato (`at` come elencato dal sensore della chimica) |
 | `reeftank.water_test_delete` | Rimuove un risultato registrato (test errato) |
+| `reeftank.dose_advice` | Dà l'ultimo test di una chimica con la tendenza e la dose proposta da ogni dosatrice in dosaggio assistito; `water_test` risponde lo stesso quando viene chiesta una risposta |
+| `reeftank.dose_apply` | Invia una dose proposta alla sua dosatrice (`advice`: l'id restituito con la proposta) |
 
 `aquarium` è il nome, l'id o l'id del dispositivo dell'acquario.
 

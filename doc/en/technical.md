@@ -348,8 +348,82 @@ exist yet: the editor gives a new aquarium its id before saving it.
 | `reeftank.water_test` | `aquarium`, `parameter`, `value`, `at?` | Records a water test of a chemistry (`kh`, `ca`, `mg`, `k`, `sr`, `i`, `fe`, `no2`, `no3`, `po4`, `salinity`), now or at `at` |
 | `reeftank.water_test_update` | `aquarium`, `parameter`, `at`, `value?`, `new_at?` | Corrects a recorded test, named by the date its chemistry sensor lists (to the second) |
 | `reeftank.water_test_delete` | `aquarium`, `parameter`, `at` | Removes a recorded test (a test done wrong) |
+| `reeftank.dose_advice` | `aquarium`, `parameter` | Response only: the last test of the chemistry, its trend and the doses advised from it (below). Records and changes nothing |
+| `reeftank.dose_apply` | `advice` | Sends a proposed dose to its doser; the response tells how it ended |
 
 `aquarium` is the aquarium's id, its name or its device id.
+
+### What a water test answers
+
+`reeftank.water_test` called with a response (`return_response`, or
+`response_variable` in a script) answers with what to make of the result;
+`reeftank.dose_advice` gives the same for the last test recorded. Called
+without a response, `water_test` records as before and asks nobody.
+
+```json
+{ "aquarium": "a1b2", "name": "Reefer 425",
+  "parameter": "i", "unit": "ppb",
+  "value": 50.0, "at": "2026-12-08T10:00:00+00:00",
+  "previous": { "value": 60.0, "at": "2026-12-01T10:00:00+00:00" },
+  "delta": -10.0, "trend": "down", "latest": true,
+  "advice": [
+    { "id": "redsea:01JABC…:2:1765188000", "source": "redsea",
+      "status": "proposal", "device": "ReefDose 4", "head": 2,
+      "name": "Iodine", "unit": "mL/d",
+      "current": 2.1, "proposed": 2.4, "limited": false } ] }
+```
+
+- `previous`, `delta` and `trend` compare the test with the one recorded
+  before it (`null` for the first test of a chemistry). `trend` is `up`,
+  `down` or `stable`, decided on the delta rounded to the digits the
+  chemistry is shown with.
+- `latest` is false for a back-dated test (an older `at` than the last one
+  recorded): it gets its trend and no advice, since the dosers work from the
+  latest test.
+- `advice` holds one entry per dosing head regulated on that chemistry in
+  that aquarium. `status` is `proposal` (dose `proposed` instead of
+  `current`), `confirmed` (the current dose is right) or `suspect` (the
+  result does not fit the history of the head: test again; `proposed` is
+  `null`). `limited` says the change was capped by the head's own limit.
+  The list is empty when no doser regulates the chemistry.
+
+`reeftank.dose_apply` takes the `id` of an advice and answers
+`{ "advice": "…", "applied": true, "status": "applied", "dose": 2.4,
+"message": null }`. `status` is `applied`, `confirmed` (nothing to change),
+`stale` (that proposal is no longer the pending one: a newer test, or it was
+applied or dismissed meanwhile — ask the advice again), `unknown` (nobody
+answers for this id) or `failed` (`message` says why). Called without a
+response, a dose that was not applied raises an error instead.
+
+### Dose advisors (how a doser plugs in)
+
+Reeftank knows no doser and imports nothing from them. An integration that
+regulates doses registers an *advisor* under its own domain in
+`hass.data["reeftech_dose_advisors"]` (a dict it creates when missing), and
+removes it when it unloads:
+
+```python
+hass.data.setdefault("reeftech_dose_advisors", {})["redsea"] = {
+    "advise": async_advise,   # (aquarium_id, parameter) -> list[dict]
+    "apply": async_apply,     # (advice_id) -> dict
+}
+```
+
+- `advise` returns the advice of its heads regulated on `parameter` in the
+  aquarium `aquarium_id` (the id the chemistry sensors carry in their
+  `aquarium` attribute): `id` (a string of its own, naming that very
+  proposal), `status`, `device`, `head`, `name`, `unit`, `current`,
+  `proposed`, `limited`. It is called right after the test is recorded and
+  must work from that test: it cannot rely on having seen the sensor change
+  yet. An advice without `id`, with an unknown `status` or without both
+  doses (unless `suspect`) is dropped.
+- `apply` receives the `id` it gave (reeftank adds and strips the domain
+  prefix) and returns `{"applied": bool, "status": …, "dose": …,
+  "message": …}`. It must refuse (`stale`) an id that is not the proposal
+  pending now, so a dose shown before a newer test is never applied.
+- An advisor that raises, answers something else or takes more than 10 s
+  (30 s to apply) is skipped and logged; the test is recorded and answered
+  whatever the dosers do.
 
 ### Provided by `redsea` (separate repo)
 
