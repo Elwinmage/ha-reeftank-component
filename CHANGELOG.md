@@ -1,5 +1,7 @@
 # Unreleased
 
+# v1.5.0
+
 - Water tests: `water_test` can answer. Called with a response, it returns
   the trend of the result against the previous one (value, date, delta,
   `up`/`down`/`stable`) and the dose each doser in assisted dosing proposes
@@ -13,14 +15,20 @@
   `hass.data["reeftech_dose_advisors"]` (technical reference, §5): reeftank
   still imports nothing from them, and works the same without any.
 
+# v1.4.0
+
 - Water tests: new `water_test_update` and `water_test_delete` actions, to
   correct (value and/or date) or remove a recorded result, named by its
   chemistry and the date the chemistry sensor lists (to the second). The
   reef card's test history offers edit and delete for reeftank results too.
 
+# v1.3.0
+
 - Water tests: new `no2` chemistry (nitrite, ppm), like the others a
   sensor of its own and an option of the `water_test` action. It has no
   regulation entry in the catalog, so no ReefDose head can be set to it.
+
+# v1.2.0
 
 - Freshwater and brackish aquariums: new `water_type` on the aquarium
   document (`marine`, `freshwater`, `brackish`; `marine` by default, so
@@ -34,6 +42,8 @@
 - A water of an aquarium may hold `plants`.
 - The catalog pack accepts these kinds: a release that holds them needs this
   version (`min_integration` of its manifest).
+
+# v1.0.0
 
 - Water monitoring: pH and ORP (and optionally the CO2 of the room) sampled
   every 5 minutes from any entity, and compared with the tank's own last 14
@@ -50,14 +60,17 @@
 - Elements: `hide_label` and `text_color`, for the text of an entity.
 - `render.fish_scale`: size of the fish against the tank, over their real size.
 - Services: `reeftank.monitoring_configure`, `reeftank.monitoring_reset`.
+- Uploaded pictures are private: served through signed URLs that the card
+  renews (`reeftank/images/sign`), no longer as public static files.
+
+# v0.1.1
+
 - Aquarium documents: new optional `water_volume_l`, the net water volume in
   litres (tank and sump, without rock and sand).
 - New `sensor.<aquarium>_water_volume` (L, unknown until set), with the
   document's `cloud` and the devices placed on its views (`device_ids`) as
   attributes: the redsea integration's ReefDose dose regulation reads the
   volume of a doser's tank from it.
-- Uploaded pictures are private: served through signed URLs that the card
-  renews (`reeftank/images/sign`), no longer as public static files.
 
 # v0.1.0
 
