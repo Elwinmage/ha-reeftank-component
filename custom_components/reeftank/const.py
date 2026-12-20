@@ -12,7 +12,10 @@ DOMAIN: Final = "reeftank"
 PLATFORMS: Final = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.DATE,
     Platform.EVENT,
+    Platform.NUMBER,
+    Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
     Platform.UPDATE,
@@ -248,6 +251,7 @@ SERVICE_WATER_TEST_UPDATE: Final = "water_test_update"
 SERVICE_WATER_TEST_DELETE: Final = "water_test_delete"
 SERVICE_DOSE_ADVICE: Final = "dose_advice"
 SERVICE_DOSE_APPLY: Final = "dose_apply"
+SERVICE_DOSER_SCHEDULE: Final = "doser_schedule"
 
 ATTR_AQUARIUM: Final = "aquarium"
 ATTR_SOURCE: Final = "source"

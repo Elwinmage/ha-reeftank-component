@@ -97,8 +97,34 @@
       }
     },
     "button": {
+      "catalog_update_now": {
+        "name": "Catalogus nu bijwerken"
+      },
       "check_catalog": {
         "name": "Zoeken naar updates"
+      },
+      "maint_doser_calibration": {
+        "name": "Kop {head} kalibratie"
+      },
+      "maint_doser_tube": {
+        "name": "Kop {head} slang vervangen"
+      },
+      "regulation_apply": {
+        "name": "Kanaal {head} voorgestelde dosis toepassen"
+      },
+      "regulation_dismiss": {
+        "name": "Kanaal {head} voorgestelde dosis negeren"
+      },
+      "regulation_record": {
+        "name": "Kanaal {head} testresultaat opslaan"
+      }
+    },
+    "date": {
+      "maint_doser_calibration_last_reset": {
+        "name": "Kop {head} kalibratie (laatst gedaan)"
+      },
+      "maint_doser_tube_last_reset": {
+        "name": "Kop {head} slang vervangen (laatst gedaan)"
       }
     },
     "event": {
@@ -119,6 +145,74 @@
         }
       }
     },
+    "number": {
+      "maint_doser_calibration_interval_weeks": {
+        "name": "Kop {head} kalibratie (weken)"
+      },
+      "maint_doser_tube_interval_months": {
+        "name": "Kop {head} slang vervangen (maanden)"
+      },
+      "regulation_correction_days": {
+        "name": "Kanaal {head} spreiding van de correctie"
+      },
+      "regulation_max_change": {
+        "name": "Kanaal {head} max. doseringswijziging"
+      },
+      "regulation_measurement": {
+        "name": "Kanaal {head} testresultaat"
+      },
+      "regulation_potency": {
+        "name": "Kanaal {head} sterkte van het supplement"
+      },
+      "regulation_reagent": {
+        "name": "Kanaal {head} verbruikt reagens"
+      },
+      "regulation_tank_volume": {
+        "name": "Kanaal {head} watervolume van de bak"
+      },
+      "regulation_target": {
+        "name": "Kanaal {head} regeldoel"
+      },
+      "regulation_tolerance": {
+        "name": "Kanaal {head} regeltolerantie"
+      }
+    },
+    "select": {
+      "regulation_mode": {
+        "name": "Kanaal {head} doseerregeling",
+        "state": {
+          "off": "Uit",
+          "assisted": "Ondersteund doseren"
+        }
+      },
+      "regulation_parameter": {
+        "name": "Kanaal {head} geregelde parameter",
+        "state": {
+          "kh": "KH / Alkaliniteit",
+          "ca": "Calcium",
+          "mg": "Magnesium",
+          "k": "Kalium",
+          "no3": "Nitraat",
+          "po4": "Fosfaat",
+          "i": "Jodium",
+          "fe": "IJzer",
+          "salinity": "Saliniteit",
+          "sr": "Strontium"
+        }
+      },
+      "regulation_test_kit": {
+        "name": "Kanaal {head} testkit",
+        "state": {
+          "manual": "Handmatig ingevoerd"
+        }
+      },
+      "doser_supplement": {
+        "name": "Supplement kop {head}",
+        "state": {
+          "none": "Geen"
+        }
+      }
+    },
     "sensor": {
       "corals": {
         "name": "Koralen",
@@ -130,6 +224,9 @@
             "name": "Aantal soorten"
           }
         }
+      },
+      "doser_heads": {
+        "name": "Doseerkoppen"
       },
       "feedings_today": {
         "name": "Voederingen vandaag",
@@ -182,6 +279,30 @@
       "ph_swing_24h": {
         "name": "pH-schommeling (24 u)"
       },
+      "regulation_consumption": {
+        "name": "Kanaal {head} verbruik"
+      },
+      "regulation_last_measurement": {
+        "name": "Kanaal {head} laatste testresultaat"
+      },
+      "regulation_proposed_dose": {
+        "name": "Kanaal {head} voorgestelde dagdosis"
+      },
+      "regulation_status": {
+        "name": "Kanaal {head} status van de regeling",
+        "state": {
+          "off": "Uit",
+          "not_configured": "Niet geconfigureerd",
+          "waiting_data": "Wacht op gegevens",
+          "in_range": "Binnen doel",
+          "proposal": "Nieuwe dosis voorgesteld",
+          "dose_confirmed": "Huidige dosis bevestigd",
+          "retest_suggested": "Nieuwe test aanbevolen"
+        }
+      },
+      "regulation_tank_volume_used": {
+        "name": "Kanaal {head} gebruikt watervolume"
+      },
       "water_volume": {
         "name": "Watervolume",
         "state_attributes": {
@@ -192,9 +313,28 @@
             "name": "Apparaten"
           }
         }
+      },
+      "doser_schedule": {
+        "name": "Programma kop {head}",
+        "state": {
+          "none": "Geen",
+          "single": "Enkel",
+          "hourly": "24 uur",
+          "timer": "Timer",
+          "custom": "Aangepast"
+        }
       }
     },
     "switch": {
+      "catalog_auto_update": {
+        "name": "Automatische catalogusupdates"
+      },
+      "maint_doser_calibration_notify": {
+        "name": "Kop {head} kalibratie (melding)"
+      },
+      "maint_doser_tube_notify": {
+        "name": "Kop {head} slang vervangen (melding)"
+      },
       "monitoring_pause": {
         "name": "Bewaking pauzeren",
         "state_attributes": {
@@ -235,6 +375,15 @@
     },
     "unknown_test": {
       "message": "Geen {parameter}-test vastgelegd op {at}."
+    },
+    "unknown_doser_head": {
+      "message": "Geen kop {head} op doseerpomp {device}."
+    },
+    "invalid_doser_schedule": {
+      "message": "Programma niet verzonden: {error}"
+    },
+    "doser_schedule_not_sent": {
+      "message": "De pomp heeft het programma niet overgenomen: {error}"
     }
   },
   "selector": {
@@ -514,6 +663,24 @@
         "at": {
           "name": "Gemeten op",
           "description": "Tijdstip van het te wijzigen resultaat, zoals de chemiesensor het toont."
+        }
+      }
+    },
+    "doser_schedule": {
+      "name": "Een doseerkop programmeren",
+      "description": "Stuurt een programma naar een kop van een doseerpomp van derden (Chihiros), in de vorm van een ReefDose-schema.",
+      "fields": {
+        "device_id": {
+          "name": "Doseerpomp",
+          "description": "De doseerpomp."
+        },
+        "head": {
+          "name": "Kop",
+          "description": "Nummer van de kop."
+        },
+        "schedule": {
+          "name": "Programma",
+          "description": "type (single, hourly, timer, custom), dd (dagdosis, mL), days (1 = maandag tot 7), time, min of intervals."
         }
       }
     }

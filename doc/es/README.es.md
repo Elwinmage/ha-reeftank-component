@@ -244,6 +244,17 @@ Y el dispositivo *ReefTank catalog*:
 | `update.reeftank_catalog` | Versión del catálogo instalada y última publicada |
 | `button.reeftank_catalog_check_for_updates` | Comprueba al momento si hay una versión nueva |
 
+## Bombas dosificadoras Chihiros
+
+Las bombas dosificadoras Chihiros de una u otra integración [chihiros](https://github.com/TheMicDiet/chihiros-led-control) (la de TheMicDiet) o [la de SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) se controlan sin modificarla. ReefTank añade al dispositivo de la bomba lo que necesitan ha-reef-card y las dosificadoras ReefTech:
+
+- `doser_heads`: las entidades de la bomba, cabezal por cabezal, con las mismas claves sea cual sea la integración (sin ellas la tarjeta no distingue los cabezales)
+- por cabezal, su **suplemento** (`doser_supplement`), elegido en el catálogo de suplementos; elegirlo fija el tamaño del recipiente de la integración en el mayor envase vendido
+- por cabezal, su **programa** (`doser_schedule`) con la forma de un programa ReefDose (único, 24 horas, temporizador, personalizado, los días), enviado con el servicio `doser_schedule`: por el editor de programa de la integración de TheMicDiet, o `set_dosing_program` de la de SH1FT-W
+- por cabezal, la **dosificación asistida** de la ReefDose: los tests del acuario donde está colocada la bomba (o del único acuario), los volúmenes que la bomba declara dosificados; una dosis se aplica al programa del cabezal, y se ofrece a `water_test` / `dose_advice` / `dose_apply`
+- por cabezal, dos tareas de mantenimiento: calibración (cada 4 semanas, hecha sola cuando la bomba indica una calibración) y cambio de tubo (cada 6 meses)
+- los **tests de agua**, los **parámetros** y los **suplementos** del [catálogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), descargados y mantenidos al día en cuanto se controla una bomba (dispositivo *ReefTank dosing catalog*: una entidad de actualización por sección, actualizaciones automáticas, *Actualizar ahora*); antes de la primera descarga y sin conexión se usa la copia incluida en ReefTank
+
 ## Servicios
 
 | Servicio | Efecto |
@@ -258,6 +269,7 @@ Y el dispositivo *ReefTank catalog*:
 | `reeftank.water_test_delete` | Elimina un resultado registrado (prueba fallida) |
 | `reeftank.dose_advice` | Da la última prueba de una química con su tendencia y la dosis que propone cada dosificadora en dosificación asistida; `water_test` responde lo mismo cuando se pide una respuesta |
 | `reeftank.dose_apply` | Envía una dosis propuesta a su dosificadora (`advice`: el id devuelto con la propuesta) |
+| `reeftank.doser_schedule` | Envía un programa a un cabezal de una dosificadora Chihiros (`device_id`, `head`, `schedule` con la forma ReefDose) |
 
 `aquarium` es el nombre, el id o el id de dispositivo del acuario.
 

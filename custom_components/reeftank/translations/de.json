@@ -97,8 +97,34 @@
       }
     },
     "button": {
+      "catalog_update_now": {
+        "name": "Katalog jetzt aktualisieren"
+      },
       "check_catalog": {
         "name": "Nach Updates suchen"
+      },
+      "maint_doser_calibration": {
+        "name": "Kopf {head} Kalibrierung"
+      },
+      "maint_doser_tube": {
+        "name": "Kopf {head} Schlauchwechsel"
+      },
+      "regulation_apply": {
+        "name": "Kanal {head} Vorgeschlagene Dosis übernehmen"
+      },
+      "regulation_dismiss": {
+        "name": "Kanal {head} Vorgeschlagene Dosis verwerfen"
+      },
+      "regulation_record": {
+        "name": "Kanal {head} Testergebnis speichern"
+      }
+    },
+    "date": {
+      "maint_doser_calibration_last_reset": {
+        "name": "Kopf {head} Kalibrierung (zuletzt erledigt)"
+      },
+      "maint_doser_tube_last_reset": {
+        "name": "Kopf {head} Schlauchwechsel (zuletzt erledigt)"
       }
     },
     "event": {
@@ -119,6 +145,74 @@
         }
       }
     },
+    "number": {
+      "maint_doser_calibration_interval_weeks": {
+        "name": "Kopf {head} Kalibrierung (Wochen)"
+      },
+      "maint_doser_tube_interval_months": {
+        "name": "Kopf {head} Schlauchwechsel (Monate)"
+      },
+      "regulation_correction_days": {
+        "name": "Kanal {head} Korrekturzeitraum"
+      },
+      "regulation_max_change": {
+        "name": "Kanal {head} Max. Dosisänderung"
+      },
+      "regulation_measurement": {
+        "name": "Kanal {head} Testergebnis"
+      },
+      "regulation_potency": {
+        "name": "Kanal {head} Wirkstärke des Zusatzes"
+      },
+      "regulation_reagent": {
+        "name": "Kanal {head} Verbrauchtes Reagenz"
+      },
+      "regulation_tank_volume": {
+        "name": "Kanal {head} Wasservolumen des Beckens"
+      },
+      "regulation_target": {
+        "name": "Kanal {head} Regelziel"
+      },
+      "regulation_tolerance": {
+        "name": "Kanal {head} Regeltoleranz"
+      }
+    },
+    "select": {
+      "regulation_mode": {
+        "name": "Kanal {head} Dosierregelung",
+        "state": {
+          "off": "Aus",
+          "assisted": "Assistierte Dosierung"
+        }
+      },
+      "regulation_parameter": {
+        "name": "Kanal {head} Geregelter Parameter",
+        "state": {
+          "kh": "KH / Alkalinität",
+          "ca": "Calcium",
+          "mg": "Magnesium",
+          "k": "Kalium",
+          "no3": "Nitrat",
+          "po4": "Phosphat",
+          "i": "Jod",
+          "fe": "Eisen",
+          "salinity": "Salinität",
+          "sr": "Strontium"
+        }
+      },
+      "regulation_test_kit": {
+        "name": "Kanal {head} Testkit",
+        "state": {
+          "manual": "Manuelle Eingabe"
+        }
+      },
+      "doser_supplement": {
+        "name": "Kopf {head} Zusatz",
+        "state": {
+          "none": "Keins"
+        }
+      }
+    },
     "sensor": {
       "corals": {
         "name": "Korallen",
@@ -130,6 +224,9 @@
             "name": "Anzahl der Arten"
           }
         }
+      },
+      "doser_heads": {
+        "name": "Dosierköpfe"
       },
       "feedings_today": {
         "name": "Fütterungen heute",
@@ -182,6 +279,30 @@
       "ph_swing_24h": {
         "name": "pH-Schwankung (24 h)"
       },
+      "regulation_consumption": {
+        "name": "Kanal {head} Verbrauch"
+      },
+      "regulation_last_measurement": {
+        "name": "Kanal {head} Letztes Testergebnis"
+      },
+      "regulation_proposed_dose": {
+        "name": "Kanal {head} Vorgeschlagene Tagesdosis"
+      },
+      "regulation_status": {
+        "name": "Kanal {head} Regelstatus",
+        "state": {
+          "off": "Aus",
+          "not_configured": "Nicht konfiguriert",
+          "waiting_data": "Warte auf Daten",
+          "in_range": "Im Zielbereich",
+          "proposal": "Neue Dosis vorgeschlagen",
+          "dose_confirmed": "Aktuelle Dosis bestätigt",
+          "retest_suggested": "Neuer Test empfohlen"
+        }
+      },
+      "regulation_tank_volume_used": {
+        "name": "Kanal {head} Verwendetes Wasservolumen"
+      },
       "water_volume": {
         "name": "Wasservolumen",
         "state_attributes": {
@@ -192,9 +313,28 @@
             "name": "Geräte"
           }
         }
+      },
+      "doser_schedule": {
+        "name": "Kopf {head} Programm",
+        "state": {
+          "none": "Keins",
+          "single": "Einmalig",
+          "hourly": "24 Stunden",
+          "timer": "Timer",
+          "custom": "Benutzerdefiniert"
+        }
       }
     },
     "switch": {
+      "catalog_auto_update": {
+        "name": "Automatische Katalog-Updates"
+      },
+      "maint_doser_calibration_notify": {
+        "name": "Kopf {head} Kalibrierung (Benachrichtigung)"
+      },
+      "maint_doser_tube_notify": {
+        "name": "Kopf {head} Schlauchwechsel (Benachrichtigung)"
+      },
       "monitoring_pause": {
         "name": "Überwachung pausieren",
         "state_attributes": {
@@ -235,6 +375,15 @@
     },
     "unknown_test": {
       "message": "Kein {parameter}-Test am {at} gespeichert."
+    },
+    "unknown_doser_head": {
+      "message": "Kein Kopf {head} an der Dosierpumpe {device}."
+    },
+    "invalid_doser_schedule": {
+      "message": "Programm nicht gesendet: {error}"
+    },
+    "doser_schedule_not_sent": {
+      "message": "Die Pumpe hat das Programm nicht übernommen: {error}"
     }
   },
   "selector": {
@@ -514,6 +663,24 @@
         "at": {
           "name": "Gemessen am",
           "description": "Zeitpunkt des zu ändernden Ergebnisses, wie vom Chemie-Sensor aufgeführt."
+        }
+      }
+    },
+    "doser_schedule": {
+      "name": "Dosierkopf programmieren",
+      "description": "Sendet ein Programm an einen Kopf einer Fremd-Dosierpumpe (Chihiros), in der Form eines ReefDose-Zeitplans.",
+      "fields": {
+        "device_id": {
+          "name": "Dosierpumpe",
+          "description": "Die Dosierpumpe."
+        },
+        "head": {
+          "name": "Kopf",
+          "description": "Nummer des Kopfes."
+        },
+        "schedule": {
+          "name": "Programm",
+          "description": "type (single, hourly, timer, custom), dd (Tagesdosis, mL), days (1 = Montag bis 7), time, min oder intervals."
         }
       }
     }

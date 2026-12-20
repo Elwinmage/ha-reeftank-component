@@ -1,4 +1,4 @@
-"""Button of the catalog device: check for a new catalog release now."""
+"""Buttons: check for a new catalog release now; those of the dosers."""
 
 from __future__ import annotations
 
@@ -11,7 +11,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .catalog_runtime import catalog_entities
 from .const import CATALOG_DEVICE_ID, DOMAIN, MANUFACTURER
+from .doser.entities import async_setup_doser_platform
 
 if TYPE_CHECKING:
     from . import ReefTankConfigEntry
@@ -23,8 +25,11 @@ async def async_setup_entry(
     entry: ReefTankConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add the catalog check button."""
+    """Add the catalog check button and the buttons of the dosers."""
     async_add_entities([CatalogCheckButton(entry.runtime_data.updater)])
+    async_setup_doser_platform(hass, entry, async_add_entities, "button")
+    # "Update now" of the dosing catalogs, when set up
+    async_add_entities(catalog_entities(hass, entry, DOMAIN, "button"))  # type: ignore[arg-type]
 
 
 class CatalogCheckButton(ButtonEntity):

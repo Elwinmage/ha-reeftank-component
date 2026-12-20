@@ -97,8 +97,34 @@
       }
     },
     "button": {
+      "catalog_update_now": {
+        "name": "Aggiorna il catalogo ora"
+      },
       "check_catalog": {
         "name": "Cerca aggiornamenti"
+      },
+      "maint_doser_calibration": {
+        "name": "Testa {head} calibrazione"
+      },
+      "maint_doser_tube": {
+        "name": "Testa {head} sostituzione del tubo"
+      },
+      "regulation_apply": {
+        "name": "Applica dose proposta canale {head}"
+      },
+      "regulation_dismiss": {
+        "name": "Ignora dose proposta canale {head}"
+      },
+      "regulation_record": {
+        "name": "Registra risultato del test canale {head}"
+      }
+    },
+    "date": {
+      "maint_doser_calibration_last_reset": {
+        "name": "Testa {head} calibrazione (ultima volta)"
+      },
+      "maint_doser_tube_last_reset": {
+        "name": "Testa {head} sostituzione del tubo (ultima volta)"
       }
     },
     "event": {
@@ -119,6 +145,74 @@
         }
       }
     },
+    "number": {
+      "maint_doser_calibration_interval_weeks": {
+        "name": "Testa {head} calibrazione (settimane)"
+      },
+      "maint_doser_tube_interval_months": {
+        "name": "Testa {head} sostituzione del tubo (mesi)"
+      },
+      "regulation_correction_days": {
+        "name": "Distribuzione della correzione canale {head}"
+      },
+      "regulation_max_change": {
+        "name": "Variazione max della dose canale {head}"
+      },
+      "regulation_measurement": {
+        "name": "Risultato del test canale {head}"
+      },
+      "regulation_potency": {
+        "name": "Potenza dell'integratore canale {head}"
+      },
+      "regulation_reagent": {
+        "name": "Reagente utilizzato canale {head}"
+      },
+      "regulation_tank_volume": {
+        "name": "Volume d'acqua della vasca canale {head}"
+      },
+      "regulation_target": {
+        "name": "Obiettivo di regolazione canale {head}"
+      },
+      "regulation_tolerance": {
+        "name": "Tolleranza di regolazione canale {head}"
+      }
+    },
+    "select": {
+      "regulation_mode": {
+        "name": "Regolazione del dosaggio canale {head}",
+        "state": {
+          "off": "Disattivata",
+          "assisted": "Dosaggio assistito"
+        }
+      },
+      "regulation_parameter": {
+        "name": "Parametro regolato canale {head}",
+        "state": {
+          "kh": "KH / Alcalinità",
+          "ca": "Calcio",
+          "mg": "Magnesio",
+          "k": "Potassio",
+          "no3": "Nitrato",
+          "po4": "Fosfato",
+          "i": "Iodio",
+          "fe": "Ferro",
+          "salinity": "Salinità",
+          "sr": "Stronzio"
+        }
+      },
+      "regulation_test_kit": {
+        "name": "Kit di test canale {head}",
+        "state": {
+          "manual": "Inserito a mano"
+        }
+      },
+      "doser_supplement": {
+        "name": "Integratore testa {head}",
+        "state": {
+          "none": "Nessuno"
+        }
+      }
+    },
     "sensor": {
       "corals": {
         "name": "Coralli",
@@ -130,6 +224,9 @@
             "name": "Numero di specie"
           }
         }
+      },
+      "doser_heads": {
+        "name": "Teste del dosatore"
       },
       "feedings_today": {
         "name": "Pasti di oggi",
@@ -182,6 +279,30 @@
       "ph_swing_24h": {
         "name": "Ampiezza del pH (24 h)"
       },
+      "regulation_consumption": {
+        "name": "Consumo canale {head}"
+      },
+      "regulation_last_measurement": {
+        "name": "Ultimo risultato del test canale {head}"
+      },
+      "regulation_proposed_dose": {
+        "name": "Dose giornaliera proposta canale {head}"
+      },
+      "regulation_status": {
+        "name": "Stato della regolazione canale {head}",
+        "state": {
+          "off": "Disattivata",
+          "not_configured": "Non configurata",
+          "waiting_data": "In attesa di dati",
+          "in_range": "Nell'obiettivo",
+          "proposal": "Nuova dose proposta",
+          "dose_confirmed": "Dose attuale confermata",
+          "retest_suggested": "Nuovo test consigliato"
+        }
+      },
+      "regulation_tank_volume_used": {
+        "name": "Volume d'acqua usato canale {head}"
+      },
       "water_volume": {
         "name": "Volume d'acqua",
         "state_attributes": {
@@ -192,9 +313,28 @@
             "name": "Dispositivi"
           }
         }
+      },
+      "doser_schedule": {
+        "name": "Programma testa {head}",
+        "state": {
+          "none": "Nessuno",
+          "single": "Singolo",
+          "hourly": "24 ore",
+          "timer": "Timer",
+          "custom": "Personalizzato"
+        }
       }
     },
     "switch": {
+      "catalog_auto_update": {
+        "name": "Aggiornamenti automatici del catalogo"
+      },
+      "maint_doser_calibration_notify": {
+        "name": "Testa {head} calibrazione (notifica)"
+      },
+      "maint_doser_tube_notify": {
+        "name": "Testa {head} sostituzione del tubo (notifica)"
+      },
       "monitoring_pause": {
         "name": "Metti in pausa il monitoraggio",
         "state_attributes": {
@@ -235,6 +375,15 @@
     },
     "unknown_test": {
       "message": "Nessun test {parameter} registrato il {at}."
+    },
+    "unknown_doser_head": {
+      "message": "Nessuna testa {head} sulla dosatrice {device}."
+    },
+    "invalid_doser_schedule": {
+      "message": "Programma non inviato: {error}"
+    },
+    "doser_schedule_not_sent": {
+      "message": "La pompa non ha accettato il programma: {error}"
     }
   },
   "selector": {
@@ -514,6 +663,24 @@
         "at": {
           "name": "Misurato il",
           "description": "Data del risultato da modificare, come elencata dal sensore della chimica."
+        }
+      }
+    },
+    "doser_schedule": {
+      "name": "Programmare una testa di dosatrice",
+      "description": "Invia un programma a una testa di una dosatrice di terze parti (Chihiros), nella forma di un programma ReefDose.",
+      "fields": {
+        "device_id": {
+          "name": "Dosatrice",
+          "description": "La pompa dosatrice."
+        },
+        "head": {
+          "name": "Testa",
+          "description": "Numero della testa."
+        },
+        "schedule": {
+          "name": "Programma",
+          "description": "type (single, hourly, timer, custom), dd (dose giornaliera, mL), days (1 = lunedì a 7), time, min o intervals."
         }
       }
     }

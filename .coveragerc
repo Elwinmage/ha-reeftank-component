@@ -7,6 +7,12 @@
 [run]
 source = custom_components/reeftank
 branch = False
+# Copies of the reeftech-catalog client (its scripts/sync_client.py), tested
+# at 100 % in that repository
+omit =
+    custom_components/reeftank/catalog_pack.py
+    custom_components/reeftank/catalog_runtime.py
+    custom_components/reeftank/catalog_conversion.py
 
 [report]
 # `exclude_also` ADDS to the built-in defaults (which already include

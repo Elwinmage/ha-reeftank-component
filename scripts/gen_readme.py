@@ -138,6 +138,9 @@ python3 scripts/gen_readme.py
 
 T: dict[str, dict[str, str]] = {
     "en": {
+        "dosers_title": "Chihiros dosing pumps",
+        "dosers_body": "The Chihiros dosing pumps of either [chihiros](https://github.com/TheMicDiet/chihiros-led-control) integration (TheMicDiet's) or [SH1FT-W's](https://github.com/SH1FT-W/chihiros) (Bluetooth) are driven without changing it. ReefTank adds to the pump's device what ha-reef-card and the ReefTech dosers need:",
+        "dosers_items": "- `doser_heads`: the pump's entities, head by head, under the same keys whatever the integration (the card cannot tell the heads apart without it)\n- per head, its **supplement** (`doser_supplement`), chosen in the supplements catalog; choosing one sets the container size of the integration to the largest bottle it is sold in\n- per head, its **program** (`doser_schedule`) in the shape of a ReefDose schedule (single, 24 hours, timer, custom, the days), sent with the `doser_schedule` service: through the schedule editor of TheMicDiet's integration, or SH1FT-W's `set_dosing_program`\n- per head, the **assisted dosing** of the ReefDose: the tests of the aquarium the pump is placed on (or of the only aquarium), the volumes the pump reports dosed; a dose is applied to the program of the head, and offered to `water_test` / `dose_advice` / `dose_apply`\n- per head, two maintenance tasks: calibration (every 4 weeks, done by itself when the pump reports a calibration) and tube replacement (every 6 months)\n- the **water tests**, **parameters** and **supplements** of the [ReefTech catalog](https://github.com/Elwinmage/reeftech-catalog), downloaded and kept up to date as soon as a pump is driven (*ReefTank dosing catalog* device: an update entity per section, automatic updates, *Update now*); the snapshot shipped with ReefTank serves before the first download and offline",
         "ecosystem_line": f"Part of the [**ReefTech Project Ecosystem**]({SITE})",
         "languages": "Supported Languages",
         "intro": (
@@ -224,6 +227,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Removes a recorded result (a test done wrong)",
         "sv_dose_advice": "Gives the last test of a chemistry with its trend and the dose each assisted doser proposes; `water_test` answers the same when a response is asked for",
         "sv_dose_apply": "Sends a proposed dose to its doser (`advice`: the id returned with the proposal)",
+        "sv_doser_schedule": "Sends a program to a head of a Chihiros doser (`device_id`, `head`, `schedule` in the ReefDose shape)",
         "entities_title": "Entities",
         "entities_body": "Each aquarium is a device with:",
         "h_entity": "Entity",
@@ -264,6 +268,9 @@ T: dict[str, dict[str, str]] = {
         "dev_body": "The test suite covers the integration fully and CI keeps it that way. `scripts/gen_readme.py` regenerates this page and its seven translations: edit it, not the generated files.",
     },
     "fr": {
+        "dosers_title": "Pompes doseuses Chihiros",
+        "dosers_body": "Les pompes doseuses Chihiros de l'une ou l'autre intégration [chihiros](https://github.com/TheMicDiet/chihiros-led-control) (celle de TheMicDiet) ou [celle de SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) sont pilotées sans la modifier. ReefTank ajoute à l'appareil de la pompe ce dont ha-reef-card et les doseuses ReefTech ont besoin :",
+        "dosers_items": "- `doser_heads` : les entités de la pompe, tête par tête, sous les mêmes clés quelle que soit l'intégration (sans elles la carte ne distingue pas les têtes)\n- par tête, son **supplément** (`doser_supplement`), choisi dans le catalogue des suppléments ; le choisir règle la taille du récipient de l'intégration sur la plus grande contenance vendue\n- par tête, son **programme** (`doser_schedule`) sous la forme d'un programme ReefDose (unique, 24 heures, minuterie, personnalisé, les jours), envoyé par le service `doser_schedule` : par l'éditeur de programme de l'intégration de TheMicDiet, ou `set_dosing_program` de celle de SH1FT-W\n- par tête, le **dosage assisté** de la ReefDose : les tests de l'aquarium où la pompe est placée (ou du seul aquarium), les volumes que la pompe déclare dosés ; une dose s'applique au programme de la tête, et elle est proposée à `water_test` / `dose_advice` / `dose_apply`\n- par tête, deux tâches de maintenance : étalonnage (toutes les 4 semaines, faite d'elle-même quand la pompe signale un étalonnage) et remplacement du tuyau (tous les 6 mois)\n- les **tests d'eau**, les **paramètres** et les **suppléments** du [catalogue ReefTech](https://github.com/Elwinmage/reeftech-catalog), téléchargés et tenus à jour dès qu'une pompe est pilotée (appareil *ReefTank dosing catalog* : une entité de mise à jour par section, mises à jour automatiques, *Mettre à jour maintenant*) ; l'instantané livré avec ReefTank sert avant le premier téléchargement et hors ligne",
         "ecosystem_line": f"Fait partie de l'[**écosystème ReefTech**]({SITE})",
         "languages": "Langues disponibles",
         "intro": (
@@ -350,6 +357,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Supprime un résultat enregistré (test raté)",
         "sv_dose_advice": "Donne le dernier test d'une chimie avec sa tendance et la dose que propose chaque pompe en dosage assisté ; `water_test` répond la même chose quand une réponse est demandée",
         "sv_dose_apply": "Envoie une dose proposée à sa pompe doseuse (`advice` : l'identifiant renvoyé avec la proposition)",
+        "sv_doser_schedule": "Envoie un programme à une tête d'une doseuse Chihiros (`device_id`, `head`, `schedule` sous la forme ReefDose)",
         "entities_title": "Entités",
         "entities_body": "Chaque aquarium est un appareil avec :",
         "h_entity": "Entité",
@@ -390,6 +398,9 @@ T: dict[str, dict[str, str]] = {
         "dev_body": "Les tests couvrent entièrement l'intégration et la CI y veille. `scripts/gen_readme.py` régénère cette page et ses sept traductions : c'est lui qu'il faut modifier, pas les fichiers générés.",
     },
     "de": {
+        "dosers_title": "Chihiros-Dosierpumpen",
+        "dosers_body": "Die Chihiros-Dosierpumpen der einen oder anderen [chihiros](https://github.com/TheMicDiet/chihiros-led-control)-Integration (von TheMicDiet) oder [der von SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) werden gesteuert, ohne sie zu ändern. ReefTank ergänzt am Gerät der Pumpe, was ha-reef-card und die ReefTech-Dosierer brauchen:",
+        "dosers_items": "- `doser_heads`: die Entitäten der Pumpe, Kopf für Kopf, unter denselben Schlüsseln, welche Integration auch immer (ohne sie kann die Karte die Köpfe nicht unterscheiden)\n- je Kopf sein **Zusatz** (`doser_supplement`), im Zusatz-Katalog gewählt; die Wahl setzt die Behältergröße der Integration auf die größte Verkaufsgröße\n- je Kopf sein **Programm** (`doser_schedule`) in der Form eines ReefDose-Zeitplans (einmalig, 24 Stunden, Timer, benutzerdefiniert, die Tage), gesendet mit dem Dienst `doser_schedule`: über den Zeitplan-Editor der Integration von TheMicDiet oder `set_dosing_program` der von SH1FT-W\n- je Kopf die **assistierte Dosierung** der ReefDose: die Tests des Aquariums, auf dem die Pumpe platziert ist (oder des einzigen Aquariums), die von der Pumpe gemeldeten Dosiermengen; eine Dosis wird auf das Programm des Kopfes angewendet und `water_test` / `dose_advice` / `dose_apply` angeboten\n- je Kopf zwei Wartungsaufgaben: Kalibrierung (alle 4 Wochen, von selbst erledigt, wenn die Pumpe eine Kalibrierung meldet) und Schlauchwechsel (alle 6 Monate)\n- die **Wassertests**, **Parameter** und **Zusätze** des [ReefTech-Katalogs](https://github.com/Elwinmage/reeftech-catalog), heruntergeladen und aktuell gehalten, sobald eine Pumpe gesteuert wird (Gerät *ReefTank dosing catalog*: eine Update-Entität je Abschnitt, automatische Updates, *Jetzt aktualisieren*); vor dem ersten Download und offline dient der mit ReefTank gelieferte Stand",
         "ecosystem_line": f"Teil des [**ReefTech-Projekt-Ökosystems**]({SITE})",
         "languages": "Unterstützte Sprachen",
         "intro": (
@@ -476,6 +487,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Entfernt ein gespeichertes Ergebnis (fehlerhafter Test)",
         "sv_dose_advice": "Liefert den letzten Test einer Chemie mit Trend und der Dosis, die jede Dosierpumpe im Assistenzmodus vorschlägt; `water_test` antwortet dasselbe, wenn eine Antwort angefordert wird",
         "sv_dose_apply": "Sendet eine vorgeschlagene Dosis an ihre Dosierpumpe (`advice`: die mit dem Vorschlag gelieferte ID)",
+        "sv_doser_schedule": "Sendet ein Programm an einen Kopf einer Chihiros-Dosierpumpe (`device_id`, `head`, `schedule` in ReefDose-Form)",
         "entities_title": "Entitäten",
         "entities_body": "Jedes Aquarium ist ein Gerät mit:",
         "h_entity": "Entität",
@@ -516,6 +528,9 @@ T: dict[str, dict[str, str]] = {
         "dev_body": "Die Tests decken die Integration vollständig ab, und die CI sorgt dafür, dass es so bleibt. `scripts/gen_readme.py` erzeugt diese Seite und ihre sieben Übersetzungen: dort ändern, nicht in den erzeugten Dateien.",
     },
     "es": {
+        "dosers_title": "Bombas dosificadoras Chihiros",
+        "dosers_body": "Las bombas dosificadoras Chihiros de una u otra integración [chihiros](https://github.com/TheMicDiet/chihiros-led-control) (la de TheMicDiet) o [la de SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) se controlan sin modificarla. ReefTank añade al dispositivo de la bomba lo que necesitan ha-reef-card y las dosificadoras ReefTech:",
+        "dosers_items": "- `doser_heads`: las entidades de la bomba, cabezal por cabezal, con las mismas claves sea cual sea la integración (sin ellas la tarjeta no distingue los cabezales)\n- por cabezal, su **suplemento** (`doser_supplement`), elegido en el catálogo de suplementos; elegirlo fija el tamaño del recipiente de la integración en el mayor envase vendido\n- por cabezal, su **programa** (`doser_schedule`) con la forma de un programa ReefDose (único, 24 horas, temporizador, personalizado, los días), enviado con el servicio `doser_schedule`: por el editor de programa de la integración de TheMicDiet, o `set_dosing_program` de la de SH1FT-W\n- por cabezal, la **dosificación asistida** de la ReefDose: los tests del acuario donde está colocada la bomba (o del único acuario), los volúmenes que la bomba declara dosificados; una dosis se aplica al programa del cabezal, y se ofrece a `water_test` / `dose_advice` / `dose_apply`\n- por cabezal, dos tareas de mantenimiento: calibración (cada 4 semanas, hecha sola cuando la bomba indica una calibración) y cambio de tubo (cada 6 meses)\n- los **tests de agua**, los **parámetros** y los **suplementos** del [catálogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), descargados y mantenidos al día en cuanto se controla una bomba (dispositivo *ReefTank dosing catalog*: una entidad de actualización por sección, actualizaciones automáticas, *Actualizar ahora*); antes de la primera descarga y sin conexión se usa la copia incluida en ReefTank",
         "ecosystem_line": f"Parte del [**ecosistema de proyectos ReefTech**]({SITE})",
         "languages": "Idiomas disponibles",
         "intro": (
@@ -602,6 +617,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Elimina un resultado registrado (prueba fallida)",
         "sv_dose_advice": "Da la última prueba de una química con su tendencia y la dosis que propone cada dosificadora en dosificación asistida; `water_test` responde lo mismo cuando se pide una respuesta",
         "sv_dose_apply": "Envía una dosis propuesta a su dosificadora (`advice`: el id devuelto con la propuesta)",
+        "sv_doser_schedule": "Envía un programa a un cabezal de una dosificadora Chihiros (`device_id`, `head`, `schedule` con la forma ReefDose)",
         "entities_title": "Entidades",
         "entities_body": "Cada acuario es un dispositivo con:",
         "h_entity": "Entidad",
@@ -642,6 +658,9 @@ T: dict[str, dict[str, str]] = {
         "dev_body": "Las pruebas cubren toda la integración y la CI vela por ello. `scripts/gen_readme.py` regenera esta página y sus siete traducciones: hay que modificarlo a él, no a los archivos generados.",
     },
     "it": {
+        "dosers_title": "Pompe dosometriche Chihiros",
+        "dosers_body": "Le pompe dosatrici Chihiros dell'una o dell'altra integrazione [chihiros](https://github.com/TheMicDiet/chihiros-led-control) (quella di TheMicDiet) o [quella di SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) sono pilotate senza modificarla. ReefTank aggiunge al dispositivo della pompa ciò che serve a ha-reef-card e alle dosatrici ReefTech:",
+        "dosers_items": "- `doser_heads`: le entità della pompa, testa per testa, con le stesse chiavi qualunque sia l'integrazione (senza di esse la scheda non distingue le teste)\n- per testa, il suo **integratore** (`doser_supplement`), scelto nel catalogo degli integratori; sceglierlo imposta la dimensione del contenitore dell'integrazione sul formato più grande venduto\n- per testa, il suo **programma** (`doser_schedule`) nella forma di un programma ReefDose (singolo, 24 ore, timer, personalizzato, i giorni), inviato con il servizio `doser_schedule`: tramite l'editor di programma dell'integrazione di TheMicDiet, o `set_dosing_program` di quella di SH1FT-W\n- per testa, il **dosaggio assistito** della ReefDose: i test dell'acquario su cui è posta la pompa (o dell'unico acquario), i volumi che la pompa dichiara dosati; una dose si applica al programma della testa, e viene proposta a `water_test` / `dose_advice` / `dose_apply`\n- per testa, due attività di manutenzione: calibrazione (ogni 4 settimane, fatta da sola quando la pompa segnala una calibrazione) e sostituzione del tubo (ogni 6 mesi)\n- i **test dell'acqua**, i **parametri** e gli **integratori** del [catalogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), scaricati e tenuti aggiornati appena una pompa è pilotata (dispositivo *ReefTank dosing catalog*: un'entità di aggiornamento per sezione, aggiornamenti automatici, *Aggiorna ora*); prima del primo download e offline si usa la copia fornita con ReefTank",
         "ecosystem_line": f"Parte dell'[**ecosistema di progetti ReefTech**]({SITE})",
         "languages": "Lingue disponibili",
         "intro": (
@@ -728,6 +747,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Rimuove un risultato registrato (test errato)",
         "sv_dose_advice": "Dà l'ultimo test di una chimica con la tendenza e la dose proposta da ogni dosatrice in dosaggio assistito; `water_test` risponde lo stesso quando viene chiesta una risposta",
         "sv_dose_apply": "Invia una dose proposta alla sua dosatrice (`advice`: l'id restituito con la proposta)",
+        "sv_doser_schedule": "Invia un programma a una testa di una dosatrice Chihiros (`device_id`, `head`, `schedule` nella forma ReefDose)",
         "entities_title": "Entità",
         "entities_body": "Ogni acquario è un dispositivo con:",
         "h_entity": "Entità",
@@ -768,6 +788,9 @@ T: dict[str, dict[str, str]] = {
         "dev_body": "I test coprono interamente l'integrazione e la CI lo garantisce. `scripts/gen_readme.py` rigenera questa pagina e le sue sette traduzioni: va modificato lui, non i file generati.",
     },
     "nl": {
+        "dosers_title": "Chihiros-doseerpompen",
+        "dosers_body": "De Chihiros-doseerpompen van de ene of de andere [chihiros](https://github.com/TheMicDiet/chihiros-led-control)-integratie (die van TheMicDiet) of [die van SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) worden aangestuurd zonder haar te wijzigen. ReefTank voegt aan het apparaat van de pomp toe wat ha-reef-card en de ReefTech-doseerpompen nodig hebben:",
+        "dosers_items": "- `doser_heads`: de entiteiten van de pomp, kop per kop, onder dezelfde sleutels welke integratie ook (zonder kan de kaart de koppen niet onderscheiden)\n- per kop zijn **supplement** (`doser_supplement`), gekozen in de supplementencatalogus; kiezen zet de reservoirgrootte van de integratie op de grootste verkochte maat\n- per kop zijn **programma** (`doser_schedule`) in de vorm van een ReefDose-schema (enkel, 24 uur, timer, aangepast, de dagen), verzonden met de dienst `doser_schedule`: via de schema-editor van de integratie van TheMicDiet, of `set_dosing_program` van die van SH1FT-W\n- per kop de **geassisteerde dosering** van de ReefDose: de tests van het aquarium waarop de pomp staat (of van het enige aquarium), de volumes die de pomp als gedoseerd meldt; een dosis wordt op het programma van de kop toegepast en aangeboden aan `water_test` / `dose_advice` / `dose_apply`\n- per kop twee onderhoudstaken: kalibratie (elke 4 weken, vanzelf gedaan als de pomp een kalibratie meldt) en slang vervangen (elke 6 maanden)\n- de **watertests**, **parameters** en **supplementen** van de [ReefTech-catalogus](https://github.com/Elwinmage/reeftech-catalog), gedownload en bijgehouden zodra een pomp wordt aangestuurd (apparaat *ReefTank dosing catalog*: een update-entiteit per sectie, automatische updates, *Nu bijwerken*); vóór de eerste download en offline dient de met ReefTank meegeleverde versie",
         "ecosystem_line": f"Onderdeel van het [**ReefTech-projectecosysteem**]({SITE})",
         "languages": "Beschikbare talen",
         "intro": (
@@ -854,6 +877,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Verwijdert een vastgelegd resultaat (mislukte test)",
         "sv_dose_advice": "Geeft de laatste test van een chemie met de trend en de dosis die elke doseerpomp in geassisteerde modus voorstelt; `water_test` antwoordt hetzelfde wanneer een antwoord wordt gevraagd",
         "sv_dose_apply": "Stuurt een voorgestelde dosis naar de doseerpomp (`advice`: de id die bij het voorstel is teruggegeven)",
+        "sv_doser_schedule": "Stuurt een programma naar een kop van een Chihiros-doseerpomp (`device_id`, `head`, `schedule` in ReefDose-vorm)",
         "entities_title": "Entiteiten",
         "entities_body": "Elk aquarium is een apparaat met:",
         "h_entity": "Entiteit",
@@ -894,6 +918,9 @@ T: dict[str, dict[str, str]] = {
         "dev_body": "De tests dekken de integratie volledig af en de CI bewaakt dat. `scripts/gen_readme.py` genereert deze pagina en haar zeven vertalingen: pas dat script aan, niet de gegenereerde bestanden.",
     },
     "pl": {
+        "dosers_title": "Pompy dozujące Chihiros",
+        "dosers_body": "Pompy dozujące Chihiros jednej lub drugiej integracji [chihiros](https://github.com/TheMicDiet/chihiros-led-control) (TheMicDiet) lub [SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) są sterowane bez jej zmieniania. ReefTank dodaje do urządzenia pompy to, czego potrzebują ha-reef-card i dozowniki ReefTech:",
+        "dosers_items": "- `doser_heads`: encje pompy, głowica po głowicy, pod tymi samymi kluczami niezależnie od integracji (bez nich karta nie rozróżnia głowic)\n- dla każdej głowicy jej **suplement** (`doser_supplement`), wybrany z katalogu suplementów; wybór ustawia rozmiar pojemnika integracji na największą sprzedawaną pojemność\n- dla każdej głowicy jej **program** (`doser_schedule`) w postaci harmonogramu ReefDose (pojedynczy, 24 godziny, timer, własny, dni), wysyłany usługą `doser_schedule`: przez edytor harmonogramu integracji TheMicDiet lub `set_dosing_program` integracji SH1FT-W\n- dla każdej głowicy **dozowanie wspomagane** ReefDose: testy akwarium, na którym umieszczono pompę (lub jedynego akwarium), objętości zgłaszane przez pompę jako dozowane; dawka jest stosowana do programu głowicy i oferowana `water_test` / `dose_advice` / `dose_apply`\n- dla każdej głowicy dwa zadania konserwacyjne: kalibracja (co 4 tygodnie, oznaczana sama, gdy pompa zgłosi kalibrację) i wymiana wężyka (co 6 miesięcy)\n- **testy wody**, **parametry** i **suplementy** [katalogu ReefTech](https://github.com/Elwinmage/reeftech-catalog), pobierane i aktualizowane, gdy tylko pompa jest sterowana (urządzenie *ReefTank dosing catalog*: encja aktualizacji dla każdej sekcji, automatyczne aktualizacje, *Zaktualizuj teraz*); przed pierwszym pobraniem i bez połączenia służy kopia dostarczona z ReefTank",
         "ecosystem_line": f"Część [**ekosystemu projektów ReefTech**]({SITE})",
         "languages": "Dostępne języki",
         "intro": (
@@ -980,6 +1007,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Usuwa zapisany wynik (nieudany test)",
         "sv_dose_advice": "Podaje ostatni test danej chemii z trendem i dawką proponowaną przez każdą pompę w dozowaniu wspomaganym; `water_test` odpowiada tym samym, gdy zażądano odpowiedzi",
         "sv_dose_apply": "Wysyła proponowaną dawkę do jej pompy dozującej (`advice`: id zwrócone z propozycją)",
+        "sv_doser_schedule": "Wysyła program do głowicy dozownika Chihiros (`device_id`, `head`, `schedule` w postaci ReefDose)",
         "entities_title": "Encje",
         "entities_body": "Każde akwarium jest urządzeniem z:",
         "h_entity": "Encja",
@@ -1020,6 +1048,9 @@ T: dict[str, dict[str, str]] = {
         "dev_body": "Testy w pełni pokrywają integrację, a CI tego pilnuje. `scripts/gen_readme.py` generuje tę stronę i jej siedem tłumaczeń: zmieniaj ten skrypt, nie wygenerowane pliki.",
     },
     "pt": {
+        "dosers_title": "Bombas doseadoras Chihiros",
+        "dosers_body": "As bombas doseadoras Chihiros de uma ou outra integração [chihiros](https://github.com/TheMicDiet/chihiros-led-control) (a de TheMicDiet) ou [a de SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) são controladas sem a alterar. O ReefTank acrescenta ao dispositivo da bomba o que o ha-reef-card e as doseadoras ReefTech precisam:",
+        "dosers_items": "- `doser_heads`: as entidades da bomba, cabeça a cabeça, com as mesmas chaves seja qual for a integração (sem elas o cartão não distingue as cabeças)\n- por cabeça, o seu **suplemento** (`doser_supplement`), escolhido no catálogo de suplementos; escolhê-lo define o tamanho do recipiente da integração para o maior tamanho vendido\n- por cabeça, o seu **programa** (`doser_schedule`) na forma de um programa ReefDose (único, 24 horas, temporizador, personalizado, os dias), enviado com o serviço `doser_schedule`: pelo editor de programa da integração de TheMicDiet, ou `set_dosing_program` da de SH1FT-W\n- por cabeça, a **dosagem assistida** da ReefDose: os testes do aquário onde a bomba está colocada (ou do único aquário), os volumes que a bomba indica doseados; uma dose é aplicada ao programa da cabeça, e proposta a `water_test` / `dose_advice` / `dose_apply`\n- por cabeça, duas tarefas de manutenção: calibração (a cada 4 semanas, feita sozinha quando a bomba indica uma calibração) e troca do tubo (a cada 6 meses)\n- os **testes de água**, os **parâmetros** e os **suplementos** do [catálogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), descarregados e mantidos atualizados assim que uma bomba é controlada (dispositivo *ReefTank dosing catalog*: uma entidade de atualização por secção, atualizações automáticas, *Atualizar agora*); antes da primeira descarga e sem ligação usa-se a cópia incluída no ReefTank",
         "ecosystem_line": f"Parte do [**ecossistema de projetos ReefTech**]({SITE})",
         "languages": "Idiomas disponíveis",
         "intro": (
@@ -1106,6 +1137,7 @@ T: dict[str, dict[str, str]] = {
         "sv_test_delete": "Remove um resultado registado (teste falhado)",
         "sv_dose_advice": "Dá o último teste de uma química com a tendência e a dose que cada doseadora em dosagem assistida propõe; `water_test` responde o mesmo quando é pedida uma resposta",
         "sv_dose_apply": "Envia uma dose proposta à sua doseadora (`advice`: o id devolvido com a proposta)",
+        "sv_doser_schedule": "Envia um programa a uma cabeça de uma doseadora Chihiros (`device_id`, `head`, `schedule` na forma ReefDose)",
         "entities_title": "Entidades",
         "entities_body": "Cada aquário é um dispositivo com:",
         "h_entity": "Entidade",
@@ -1474,6 +1506,12 @@ def render(code: str) -> str:
 | `update.reeftank_catalog` | {t["e_update"]} |
 | `button.reeftank_catalog_check_for_updates` | {t["e_button"]} |
 
+## {t["dosers_title"]}
+
+{t["dosers_body"]}
+
+{t["dosers_items"]}
+
 ## {t["services_title"]}
 
 | {t["h_service"]} | {t["h_effect"]} |
@@ -1488,6 +1526,7 @@ def render(code: str) -> str:
 | `reeftank.water_test_delete` | {t["sv_test_delete"]} |
 | `reeftank.dose_advice` | {t["sv_dose_advice"]} |
 | `reeftank.dose_apply` | {t["sv_dose_apply"]} |
+| `reeftank.doser_schedule` | {t["sv_doser_schedule"]} |
 
 {t["services_note"]}
 

@@ -97,8 +97,34 @@
       }
     },
     "button": {
+      "catalog_update_now": {
+        "name": "Atualizar o catálogo agora"
+      },
       "check_catalog": {
         "name": "Procurar atualizações"
+      },
+      "maint_doser_calibration": {
+        "name": "Cabeça {head} calibração"
+      },
+      "maint_doser_tube": {
+        "name": "Cabeça {head} troca do tubo"
+      },
+      "regulation_apply": {
+        "name": "Aplicar dose proposta canal {head}"
+      },
+      "regulation_dismiss": {
+        "name": "Ignorar dose proposta canal {head}"
+      },
+      "regulation_record": {
+        "name": "Registar resultado do teste canal {head}"
+      }
+    },
+    "date": {
+      "maint_doser_calibration_last_reset": {
+        "name": "Cabeça {head} calibração (última vez)"
+      },
+      "maint_doser_tube_last_reset": {
+        "name": "Cabeça {head} troca do tubo (última vez)"
       }
     },
     "event": {
@@ -119,6 +145,74 @@
         }
       }
     },
+    "number": {
+      "maint_doser_calibration_interval_weeks": {
+        "name": "Cabeça {head} calibração (semanas)"
+      },
+      "maint_doser_tube_interval_months": {
+        "name": "Cabeça {head} troca do tubo (meses)"
+      },
+      "regulation_correction_days": {
+        "name": "Distribuição da correção canal {head}"
+      },
+      "regulation_max_change": {
+        "name": "Variação máx. da dose canal {head}"
+      },
+      "regulation_measurement": {
+        "name": "Resultado do teste canal {head}"
+      },
+      "regulation_potency": {
+        "name": "Potência do suplemento canal {head}"
+      },
+      "regulation_reagent": {
+        "name": "Reagente utilizado canal {head}"
+      },
+      "regulation_tank_volume": {
+        "name": "Volume de água do aquário canal {head}"
+      },
+      "regulation_target": {
+        "name": "Alvo de regulação canal {head}"
+      },
+      "regulation_tolerance": {
+        "name": "Tolerância de regulação canal {head}"
+      }
+    },
+    "select": {
+      "regulation_mode": {
+        "name": "Regulação da dosagem canal {head}",
+        "state": {
+          "off": "Desligada",
+          "assisted": "Dosagem assistida"
+        }
+      },
+      "regulation_parameter": {
+        "name": "Parâmetro regulado canal {head}",
+        "state": {
+          "kh": "KH / Alcalinidade",
+          "ca": "Cálcio",
+          "mg": "Magnésio",
+          "k": "Potássio",
+          "no3": "Nitrato",
+          "po4": "Fosfato",
+          "i": "Iodo",
+          "fe": "Ferro",
+          "salinity": "Salinidade",
+          "sr": "Estrôncio"
+        }
+      },
+      "regulation_test_kit": {
+        "name": "Kit de teste canal {head}",
+        "state": {
+          "manual": "Introduzido manualmente"
+        }
+      },
+      "doser_supplement": {
+        "name": "Suplemento cabeça {head}",
+        "state": {
+          "none": "Nenhum"
+        }
+      }
+    },
     "sensor": {
       "corals": {
         "name": "Corais",
@@ -130,6 +224,9 @@
             "name": "Número de espécies"
           }
         }
+      },
+      "doser_heads": {
+        "name": "Cabeças do doseador"
       },
       "feedings_today": {
         "name": "Alimentações de hoje",
@@ -182,6 +279,30 @@
       "ph_swing_24h": {
         "name": "Amplitude do pH (24 h)"
       },
+      "regulation_consumption": {
+        "name": "Consumo canal {head}"
+      },
+      "regulation_last_measurement": {
+        "name": "Último resultado do teste canal {head}"
+      },
+      "regulation_proposed_dose": {
+        "name": "Dose diária proposta canal {head}"
+      },
+      "regulation_status": {
+        "name": "Estado da regulação canal {head}",
+        "state": {
+          "off": "Desligada",
+          "not_configured": "Não configurada",
+          "waiting_data": "À espera de dados",
+          "in_range": "No alvo",
+          "proposal": "Nova dose proposta",
+          "dose_confirmed": "Dose atual confirmada",
+          "retest_suggested": "Novo teste recomendado"
+        }
+      },
+      "regulation_tank_volume_used": {
+        "name": "Volume de água usado canal {head}"
+      },
       "water_volume": {
         "name": "Volume de água",
         "state_attributes": {
@@ -192,9 +313,28 @@
             "name": "Dispositivos"
           }
         }
+      },
+      "doser_schedule": {
+        "name": "Programa cabeça {head}",
+        "state": {
+          "none": "Nenhum",
+          "single": "Único",
+          "hourly": "24 horas",
+          "timer": "Temporizador",
+          "custom": "Personalizado"
+        }
       }
     },
     "switch": {
+      "catalog_auto_update": {
+        "name": "Atualizações automáticas do catálogo"
+      },
+      "maint_doser_calibration_notify": {
+        "name": "Cabeça {head} calibração (notificação)"
+      },
+      "maint_doser_tube_notify": {
+        "name": "Cabeça {head} troca do tubo (notificação)"
+      },
       "monitoring_pause": {
         "name": "Pausar a monitorização",
         "state_attributes": {
@@ -235,6 +375,15 @@
     },
     "unknown_test": {
       "message": "Nenhum teste de {parameter} registado em {at}."
+    },
+    "unknown_doser_head": {
+      "message": "Nenhuma cabeça {head} na doseadora {device}."
+    },
+    "invalid_doser_schedule": {
+      "message": "Programa não enviado: {error}"
+    },
+    "doser_schedule_not_sent": {
+      "message": "A bomba não aceitou o programa: {error}"
     }
   },
   "selector": {
@@ -514,6 +663,24 @@
         "at": {
           "name": "Medido em",
           "description": "Data do resultado a alterar, tal como listada pelo sensor da química."
+        }
+      }
+    },
+    "doser_schedule": {
+      "name": "Programar uma cabeça de doseadora",
+      "description": "Envia um programa a uma cabeça de uma doseadora de terceiros (Chihiros), na forma de um programa ReefDose.",
+      "fields": {
+        "device_id": {
+          "name": "Doseadora",
+          "description": "A bomba doseadora."
+        },
+        "head": {
+          "name": "Cabeça",
+          "description": "Número da cabeça."
+        },
+        "schedule": {
+          "name": "Programa",
+          "description": "type (single, hourly, timer, custom), dd (dose diária, mL), days (1 = segunda a 7), time, min ou intervals."
         }
       }
     }

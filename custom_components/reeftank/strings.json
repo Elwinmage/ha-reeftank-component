@@ -97,8 +97,34 @@
       }
     },
     "button": {
+      "catalog_update_now": {
+        "name": "Update catalog now"
+      },
       "check_catalog": {
         "name": "Check for updates"
+      },
+      "maint_doser_calibration": {
+        "name": "Head {head} calibration"
+      },
+      "maint_doser_tube": {
+        "name": "Head {head} tube replacement"
+      },
+      "regulation_apply": {
+        "name": "Channel {head} apply proposed dose"
+      },
+      "regulation_dismiss": {
+        "name": "Channel {head} dismiss proposed dose"
+      },
+      "regulation_record": {
+        "name": "Channel {head} record test result"
+      }
+    },
+    "date": {
+      "maint_doser_calibration_last_reset": {
+        "name": "Head {head} calibration (last done)"
+      },
+      "maint_doser_tube_last_reset": {
+        "name": "Head {head} tube replacement (last done)"
       }
     },
     "event": {
@@ -119,6 +145,74 @@
         }
       }
     },
+    "number": {
+      "maint_doser_calibration_interval_weeks": {
+        "name": "Head {head} calibration (weeks)"
+      },
+      "maint_doser_tube_interval_months": {
+        "name": "Head {head} tube replacement (months)"
+      },
+      "regulation_correction_days": {
+        "name": "Channel {head} correction spread"
+      },
+      "regulation_max_change": {
+        "name": "Channel {head} max dose change"
+      },
+      "regulation_measurement": {
+        "name": "Channel {head} test result"
+      },
+      "regulation_potency": {
+        "name": "Channel {head} supplement potency"
+      },
+      "regulation_reagent": {
+        "name": "Channel {head} reagent used"
+      },
+      "regulation_tank_volume": {
+        "name": "Channel {head} tank water volume"
+      },
+      "regulation_target": {
+        "name": "Channel {head} regulation target"
+      },
+      "regulation_tolerance": {
+        "name": "Channel {head} regulation tolerance"
+      }
+    },
+    "select": {
+      "regulation_mode": {
+        "name": "Channel {head} dose regulation",
+        "state": {
+          "off": "Off",
+          "assisted": "Assisted dosing"
+        }
+      },
+      "regulation_parameter": {
+        "name": "Channel {head} regulated parameter",
+        "state": {
+          "kh": "KH / Alkalinity",
+          "ca": "Calcium",
+          "mg": "Magnesium",
+          "k": "Potassium",
+          "no3": "Nitrate",
+          "po4": "Phosphate",
+          "i": "Iodine",
+          "fe": "Iron",
+          "salinity": "Salinity",
+          "sr": "Strontium"
+        }
+      },
+      "regulation_test_kit": {
+        "name": "Channel {head} test kit",
+        "state": {
+          "manual": "Typed in"
+        }
+      },
+      "doser_supplement": {
+        "name": "Head {head} supplement",
+        "state": {
+          "none": "None"
+        }
+      }
+    },
     "sensor": {
       "corals": {
         "name": "Corals",
@@ -130,6 +224,9 @@
             "name": "Number of species"
           }
         }
+      },
+      "doser_heads": {
+        "name": "Doser heads"
       },
       "feedings_today": {
         "name": "Feedings today",
@@ -182,6 +279,30 @@
       "ph_swing_24h": {
         "name": "pH swing (24 h)"
       },
+      "regulation_consumption": {
+        "name": "Channel {head} consumption"
+      },
+      "regulation_last_measurement": {
+        "name": "Channel {head} last test result"
+      },
+      "regulation_proposed_dose": {
+        "name": "Channel {head} proposed daily dose"
+      },
+      "regulation_status": {
+        "name": "Channel {head} regulation status",
+        "state": {
+          "off": "Off",
+          "not_configured": "Not configured",
+          "waiting_data": "Waiting for data",
+          "in_range": "In range",
+          "proposal": "New dose proposed",
+          "dose_confirmed": "Current dose confirmed",
+          "retest_suggested": "Retest suggested"
+        }
+      },
+      "regulation_tank_volume_used": {
+        "name": "Channel {head} water volume used"
+      },
       "water_volume": {
         "name": "Water volume",
         "state_attributes": {
@@ -192,9 +313,28 @@
             "name": "Devices"
           }
         }
+      },
+      "doser_schedule": {
+        "name": "Head {head} program",
+        "state": {
+          "none": "None",
+          "single": "Single",
+          "hourly": "24 hours",
+          "timer": "Timer",
+          "custom": "Custom"
+        }
       }
     },
     "switch": {
+      "catalog_auto_update": {
+        "name": "Automatic catalog updates"
+      },
+      "maint_doser_calibration_notify": {
+        "name": "Head {head} calibration (notification)"
+      },
+      "maint_doser_tube_notify": {
+        "name": "Head {head} tube replacement (notification)"
+      },
       "monitoring_pause": {
         "name": "Pause monitoring",
         "state_attributes": {
@@ -235,6 +375,15 @@
     },
     "unknown_test": {
       "message": "No {parameter} test recorded at {at}."
+    },
+    "unknown_doser_head": {
+      "message": "No head {head} on doser {device}."
+    },
+    "invalid_doser_schedule": {
+      "message": "Program not sent: {error}"
+    },
+    "doser_schedule_not_sent": {
+      "message": "The pump did not take the program: {error}"
     }
   },
   "selector": {
@@ -514,6 +663,24 @@
         "at": {
           "name": "Measured at",
           "description": "When the result to change was taken, as listed by the chemistry sensor."
+        }
+      }
+    },
+    "doser_schedule": {
+      "name": "Program a doser head",
+      "description": "Sends a program to a head of a third-party doser (Chihiros), in the ReefDose schedule shape.",
+      "fields": {
+        "device_id": {
+          "name": "Doser",
+          "description": "The dosing pump."
+        },
+        "head": {
+          "name": "Head",
+          "description": "Head number."
+        },
+        "schedule": {
+          "name": "Program",
+          "description": "type (single, hourly, timer, custom), dd (daily dose, mL), days (1 = Monday to 7), time, min or intervals."
         }
       }
     }

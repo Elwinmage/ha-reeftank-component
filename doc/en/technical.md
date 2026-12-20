@@ -325,6 +325,8 @@ produced by the scripts of reeftank-catalog in their final format.
 | `reeftank/images/sign` | `{paths: ["<aquarium_id>/<file>.webp", …]}` (≤ 64) | `{path: signed_url}`; invalid paths left out |
 | `reeftank/catalog` | `{water_type?}` | merged catalog (downloaded + user), asset names turned into URLs; `pack: {version, updating}`. With `water_type` (`marine`, `freshwater`, `brackish`), only the species living in that water (`defaults`, textures and presets are kept) |
 | `reeftank/catalog/subscribe` | — | an event `{version}` each time a catalog release is installed |
+| `reeftank/dosing/catalog` | `{section?, refresh?}` | the `water_tests` (default), `parameters` or `supplements` section of the ReefTech catalog, merged (built-in, pack, user layers), when a doser is driven (see *Third-party dosers*) |
+| `reeftank/dosing/catalog/subscribe` | `{section?}` | an event `{version, updating}` each time that section changes |
 
 `entities` gives the entity ids of the aquarium's own entities (§6), so the
 card follows `event.<tank>_feeding` without guessing its name. `images` maps
@@ -424,6 +426,56 @@ hass.data.setdefault("reeftech_dose_advisors", {})["redsea"] = {
 - An advisor that raises, answers something else or takes more than 10 s
   (30 s to apply) is skipped and logged; the test is recorded and answered
   whatever the dosers do.
+
+### Third-party dosers (Chihiros)
+
+Reeftank drives the dosing pumps of either `chihiros` integration without
+changing it (`doser/`): [TheMicDiet's](https://github.com/TheMicDiet/chihiros-led-control)
+("themicdiet", a schedule editor made of entities and its "save schedule"
+button) or [SH1FT-W's](https://github.com/SH1FT-W/chihiros) ("sh1ftw", a
+`set_dosing_program` service and a "program" sensor). It finds them in the
+registries (a device of the `chihiros` platform with a head's "dose now"
+button: `pump_dose` for TheMicDiet, `dose` for SH1FT-W, which tells the
+integration), maps their entities head by head from their unique ids
+(`<address>_dosing_pump_<n>_…`) under TheMicDiet's keys (SH1FT-W's renamed:
+`chihiros.Profile`), and attaches its own entities to the pump's device
+(`Entity.device_entry`): the map (`doser_heads`), per head the supplement
+(`doser_supplement`, a select of the supplements catalog), the program
+(`doser_schedule`), the assisted dosing (the entities of a ReefDose head,
+attribute `channel`) and two maintenance tasks.
+
+- **Program** (`doser/schedule.py`): read and written in the shape of a
+  ReefDose schedule (`type` single / hourly / timer / custom, `dd`, `days`
+  1–7, `time`, `min`, `intervals`), so that the card edits it with the
+  ReefDose editor. `capabilities` tell what the integration takes (SH1FT-W:
+  no 24 hours, one custom period). The `doser_schedule` sensor gives the
+  program, whether it runs and the capabilities; the `doser_schedule` service
+  (`device_id`, `head`, `schedule`) validates it (the app's limits: 0.2 mL a
+  dose, 24 doses a day) and sends it: the editor entities filled then "save
+  schedule" (and the head switched on), or `set_dosing_program`.
+- **Regulation**: `doser/regulation_core.py` and `catalog_tables.py` are
+  copies of ha-reefbeat-component (`scripts/sync_regulation_core.py`). Tests
+  are the aquarium's own (re-read, suspect results flagged again each time),
+  dosed volumes the pump's counter (`pump_dosed_today`, SH1FT-W's
+  `device_today`); a dose is applied to the program of the head (its daily
+  dose, or the timer volumes rescaled). The advisor registers under
+  `reeftank`.
+- **Supplement**: kept by reeftank (`DoserStore.supplements`, a catalog uid);
+  choosing one sets the container size of the integration to the largest
+  bottle it is sold in, and TheMicDiet's head name. Without one, the bottle
+  is drawn from TheMicDiet's head name.
+- **Catalog**: `dosing_catalog.py` sets up the `water_tests`, `parameters` and
+  `supplements` sections of the [ReefTech catalog](https://github.com/Elwinmage/reeftech-catalog)
+  (client `catalog_runtime.py`, `catalog_pack.py`, `catalog_conversion.py`
+  and the snapshots `catalog_builtin_<section>/`, copied by reeftech-catalog's
+  `scripts/sync_client.py`) when a pump is driven at start-up; a first pump
+  found later reloads the entry. All are `by_section` (the plain
+  `<config>/reeftank/catalog/` is the species catalog's) and answer on
+  `reeftank/dosing/catalog` (`CatalogSpec.websocket`). Each load or update
+  of the first two is installed into `catalog_tables`.
+- **Translation keys**: the keys used (`TK_*` for TheMicDiet, `SH_*` for
+  SH1FT-W, in `doser/chihiros.py`) are checked against the integrations'
+  repositories by ha-reef-card's `scripts/check_third_party.py`.
 
 ### Provided by `redsea` (separate repo)
 

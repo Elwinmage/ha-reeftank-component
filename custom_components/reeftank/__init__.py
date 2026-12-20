@@ -49,6 +49,12 @@ from .const import (
     URL_CATALOG_USER,
     USER_CATALOG_DIR,
 )
+from .doser import DoserManager
+from .dosing_catalog import (
+    CATALOGS,
+    async_setup_catalogs,
+    async_unload_catalogs,
+)
 from .feeding import FeedingManager
 from .images import (
     ImageUploadView,
@@ -84,11 +90,13 @@ class ReefTankData:
     updater: CatalogUpdater
     feeding: FeedingManager = field(init=False)
     monitoring: MonitoringManager = field(init=False)
+    dosers: DoserManager = field(init=False)
 
     def __post_init__(self) -> None:
         """Create the managers over the store."""
         self.feeding = FeedingManager(self.hass, self.store)
         self.monitoring = MonitoringManager(self.hass, self.store)
+        self.dosers = DoserManager(self.hass, self)
 
     async def async_save(
         self, data: dict[str, Any], expected_revision: int | None = None
@@ -233,9 +241,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ReefTankConfigEntry) -> 
     entry.runtime_data = data
 
     await data.monitoring.async_load()
+    await data.dosers.async_load()
+    # The pumps are found before the platforms add their entities
+    data.dosers.async_start()
+    entry.async_on_unload(data.dosers.async_stop)
 
     await _async_register_http(hass, data)
     await updater.async_start()
+    # The water tests and parameters of the ReefTech catalog, for the assisted
+    # dosing of the dosers: only when one is driven. A first one found later
+    # reloads the entry to bring them (and their update entities) in
+    if data.dosers.pumps:
+        await async_setup_catalogs(hass, entry)
+    else:
+        data.dosers.on_first_pump = lambda: hass.config_entries.async_schedule_reload(
+            entry.entry_id
+        )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     data.feeding.async_start()
     entry.async_on_unload(data.feeding.async_stop)
@@ -260,6 +281,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ReefTankConfigEntry) ->
     if unloaded:
         await entry.runtime_data.store.async_flush()
         await entry.runtime_data.monitoring.async_flush()
+        await entry.runtime_data.dosers.store.async_save()
+        await async_unload_catalogs(hass, entry)
     return unloaded
 
 
@@ -268,9 +291,12 @@ async def async_remove_config_entry_device(
 ) -> bool:
     """Deleting an aquarium's device from the UI deletes the aquarium.
 
-    The catalog's device stays: it carries the update entity.
+    The catalog devices stay: they carry the update entities.
     """
-    if (DOMAIN, CATALOG_DEVICE_ID) in device.identifiers:
+    catalogs = {(DOMAIN, CATALOG_DEVICE_ID)} | {
+        (DOMAIN, f"catalog_{spec.section}") for spec in CATALOGS
+    }
+    if catalogs & device.identifiers:
         return False
     for domain, aquarium_id in device.identifiers:
         if domain == DOMAIN:

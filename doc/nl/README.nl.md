@@ -244,6 +244,17 @@ En het apparaat *ReefTank catalog*:
 | `update.reeftank_catalog` | Geïnstalleerde en nieuwste catalogusversie |
 | `button.reeftank_catalog_check_for_updates` | Controleert meteen of er een nieuwe versie is |
 
+## Chihiros-doseerpompen
+
+De Chihiros-doseerpompen van de ene of de andere [chihiros](https://github.com/TheMicDiet/chihiros-led-control)-integratie (die van TheMicDiet) of [die van SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) worden aangestuurd zonder haar te wijzigen. ReefTank voegt aan het apparaat van de pomp toe wat ha-reef-card en de ReefTech-doseerpompen nodig hebben:
+
+- `doser_heads`: de entiteiten van de pomp, kop per kop, onder dezelfde sleutels welke integratie ook (zonder kan de kaart de koppen niet onderscheiden)
+- per kop zijn **supplement** (`doser_supplement`), gekozen in de supplementencatalogus; kiezen zet de reservoirgrootte van de integratie op de grootste verkochte maat
+- per kop zijn **programma** (`doser_schedule`) in de vorm van een ReefDose-schema (enkel, 24 uur, timer, aangepast, de dagen), verzonden met de dienst `doser_schedule`: via de schema-editor van de integratie van TheMicDiet, of `set_dosing_program` van die van SH1FT-W
+- per kop de **geassisteerde dosering** van de ReefDose: de tests van het aquarium waarop de pomp staat (of van het enige aquarium), de volumes die de pomp als gedoseerd meldt; een dosis wordt op het programma van de kop toegepast en aangeboden aan `water_test` / `dose_advice` / `dose_apply`
+- per kop twee onderhoudstaken: kalibratie (elke 4 weken, vanzelf gedaan als de pomp een kalibratie meldt) en slang vervangen (elke 6 maanden)
+- de **watertests**, **parameters** en **supplementen** van de [ReefTech-catalogus](https://github.com/Elwinmage/reeftech-catalog), gedownload en bijgehouden zodra een pomp wordt aangestuurd (apparaat *ReefTank dosing catalog*: een update-entiteit per sectie, automatische updates, *Nu bijwerken*); vóór de eerste download en offline dient de met ReefTank meegeleverde versie
+
 ## Diensten
 
 | Dienst | Effect |
@@ -258,6 +269,7 @@ En het apparaat *ReefTank catalog*:
 | `reeftank.water_test_delete` | Verwijdert een vastgelegd resultaat (mislukte test) |
 | `reeftank.dose_advice` | Geeft de laatste test van een chemie met de trend en de dosis die elke doseerpomp in geassisteerde modus voorstelt; `water_test` antwoordt hetzelfde wanneer een antwoord wordt gevraagd |
 | `reeftank.dose_apply` | Stuurt een voorgestelde dosis naar de doseerpomp (`advice`: de id die bij het voorstel is teruggegeven) |
+| `reeftank.doser_schedule` | Stuurt een programma naar een kop van een Chihiros-doseerpomp (`device_id`, `head`, `schedule` in ReefDose-vorm) |
 
 `aquarium` is de naam, het id of het apparaat-id van het aquarium.
 

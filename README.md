@@ -244,6 +244,17 @@ And the *ReefTank catalog* device:
 | `update.reeftank_catalog` | Installed and latest catalog release |
 | `button.reeftank_catalog_check_for_updates` | Checks for a new release right away |
 
+## Chihiros dosing pumps
+
+The Chihiros dosing pumps of either [chihiros](https://github.com/TheMicDiet/chihiros-led-control) integration (TheMicDiet's) or [SH1FT-W's](https://github.com/SH1FT-W/chihiros) (Bluetooth) are driven without changing it. ReefTank adds to the pump's device what ha-reef-card and the ReefTech dosers need:
+
+- `doser_heads`: the pump's entities, head by head, under the same keys whatever the integration (the card cannot tell the heads apart without it)
+- per head, its **supplement** (`doser_supplement`), chosen in the supplements catalog; choosing one sets the container size of the integration to the largest bottle it is sold in
+- per head, its **program** (`doser_schedule`) in the shape of a ReefDose schedule (single, 24 hours, timer, custom, the days), sent with the `doser_schedule` service: through the schedule editor of TheMicDiet's integration, or SH1FT-W's `set_dosing_program`
+- per head, the **assisted dosing** of the ReefDose: the tests of the aquarium the pump is placed on (or of the only aquarium), the volumes the pump reports dosed; a dose is applied to the program of the head, and offered to `water_test` / `dose_advice` / `dose_apply`
+- per head, two maintenance tasks: calibration (every 4 weeks, done by itself when the pump reports a calibration) and tube replacement (every 6 months)
+- the **water tests**, **parameters** and **supplements** of the [ReefTech catalog](https://github.com/Elwinmage/reeftech-catalog), downloaded and kept up to date as soon as a pump is driven (*ReefTank dosing catalog* device: an update entity per section, automatic updates, *Update now*); the snapshot shipped with ReefTank serves before the first download and offline
+
 ## Services
 
 | Service | Effect |
@@ -258,6 +269,7 @@ And the *ReefTank catalog* device:
 | `reeftank.water_test_delete` | Removes a recorded result (a test done wrong) |
 | `reeftank.dose_advice` | Gives the last test of a chemistry with its trend and the dose each assisted doser proposes; `water_test` answers the same when a response is asked for |
 | `reeftank.dose_apply` | Sends a proposed dose to its doser (`advice`: the id returned with the proposal) |
+| `reeftank.doser_schedule` | Sends a program to a head of a Chihiros doser (`device_id`, `head`, `schedule` in the ReefDose shape) |
 
 `aquarium` is the aquarium's name, id or device id.
 

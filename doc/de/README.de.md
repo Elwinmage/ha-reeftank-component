@@ -244,6 +244,17 @@ Und das Gerät *ReefTank catalog*:
 | `update.reeftank_catalog` | Installierte und neueste Katalogversion |
 | `button.reeftank_catalog_check_for_updates` | Prüft sofort, ob eine neue Version vorliegt |
 
+## Chihiros-Dosierpumpen
+
+Die Chihiros-Dosierpumpen der einen oder anderen [chihiros](https://github.com/TheMicDiet/chihiros-led-control)-Integration (von TheMicDiet) oder [der von SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) werden gesteuert, ohne sie zu ändern. ReefTank ergänzt am Gerät der Pumpe, was ha-reef-card und die ReefTech-Dosierer brauchen:
+
+- `doser_heads`: die Entitäten der Pumpe, Kopf für Kopf, unter denselben Schlüsseln, welche Integration auch immer (ohne sie kann die Karte die Köpfe nicht unterscheiden)
+- je Kopf sein **Zusatz** (`doser_supplement`), im Zusatz-Katalog gewählt; die Wahl setzt die Behältergröße der Integration auf die größte Verkaufsgröße
+- je Kopf sein **Programm** (`doser_schedule`) in der Form eines ReefDose-Zeitplans (einmalig, 24 Stunden, Timer, benutzerdefiniert, die Tage), gesendet mit dem Dienst `doser_schedule`: über den Zeitplan-Editor der Integration von TheMicDiet oder `set_dosing_program` der von SH1FT-W
+- je Kopf die **assistierte Dosierung** der ReefDose: die Tests des Aquariums, auf dem die Pumpe platziert ist (oder des einzigen Aquariums), die von der Pumpe gemeldeten Dosiermengen; eine Dosis wird auf das Programm des Kopfes angewendet und `water_test` / `dose_advice` / `dose_apply` angeboten
+- je Kopf zwei Wartungsaufgaben: Kalibrierung (alle 4 Wochen, von selbst erledigt, wenn die Pumpe eine Kalibrierung meldet) und Schlauchwechsel (alle 6 Monate)
+- die **Wassertests**, **Parameter** und **Zusätze** des [ReefTech-Katalogs](https://github.com/Elwinmage/reeftech-catalog), heruntergeladen und aktuell gehalten, sobald eine Pumpe gesteuert wird (Gerät *ReefTank dosing catalog*: eine Update-Entität je Abschnitt, automatische Updates, *Jetzt aktualisieren*); vor dem ersten Download und offline dient der mit ReefTank gelieferte Stand
+
 ## Dienste
 
 | Dienst | Wirkung |
@@ -258,6 +269,7 @@ Und das Gerät *ReefTank catalog*:
 | `reeftank.water_test_delete` | Entfernt ein gespeichertes Ergebnis (fehlerhafter Test) |
 | `reeftank.dose_advice` | Liefert den letzten Test einer Chemie mit Trend und der Dosis, die jede Dosierpumpe im Assistenzmodus vorschlägt; `water_test` antwortet dasselbe, wenn eine Antwort angefordert wird |
 | `reeftank.dose_apply` | Sendet eine vorgeschlagene Dosis an ihre Dosierpumpe (`advice`: die mit dem Vorschlag gelieferte ID) |
+| `reeftank.doser_schedule` | Sendet ein Programm an einen Kopf einer Chihiros-Dosierpumpe (`device_id`, `head`, `schedule` in ReefDose-Form) |
 
 `aquarium` ist Name, ID oder Geräte-ID des Aquariums.
 

@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .catalog_runtime import catalog_entities
 from .const import CATALOG_DEVICE_ID, DOMAIN, MANUFACTURER
 
 if TYPE_CHECKING:
@@ -27,6 +28,8 @@ async def async_setup_entry(
 ) -> None:
     """Add the catalog update entity."""
     async_add_entities([CatalogUpdateEntity(entry.runtime_data.updater)])
+    # The water tests and parameters catalogs of the dosers, when set up
+    async_add_entities(catalog_entities(hass, entry, DOMAIN, "update"))  # type: ignore[arg-type]
 
 
 class CatalogUpdateEntity(UpdateEntity):

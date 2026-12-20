@@ -97,8 +97,34 @@
       }
     },
     "button": {
+      "catalog_update_now": {
+        "name": "Zaktualizuj katalog teraz"
+      },
       "check_catalog": {
         "name": "Sprawdź aktualizacje"
+      },
+      "maint_doser_calibration": {
+        "name": "Głowica {head} kalibracja"
+      },
+      "maint_doser_tube": {
+        "name": "Głowica {head} wymiana wężyka"
+      },
+      "regulation_apply": {
+        "name": "Zastosuj proponowaną dawkę kanału {head}"
+      },
+      "regulation_dismiss": {
+        "name": "Odrzuć proponowaną dawkę kanału {head}"
+      },
+      "regulation_record": {
+        "name": "Zapisz wynik testu kanału {head}"
+      }
+    },
+    "date": {
+      "maint_doser_calibration_last_reset": {
+        "name": "Głowica {head} kalibracja (ostatnio wykonane)"
+      },
+      "maint_doser_tube_last_reset": {
+        "name": "Głowica {head} wymiana wężyka (ostatnio wykonane)"
       }
     },
     "event": {
@@ -119,6 +145,74 @@
         }
       }
     },
+    "number": {
+      "maint_doser_calibration_interval_weeks": {
+        "name": "Głowica {head} kalibracja (tygodnie)"
+      },
+      "maint_doser_tube_interval_months": {
+        "name": "Głowica {head} wymiana wężyka (miesiące)"
+      },
+      "regulation_correction_days": {
+        "name": "Rozłożenie korekty kanału {head}"
+      },
+      "regulation_max_change": {
+        "name": "Maks. zmiana dawki kanału {head}"
+      },
+      "regulation_measurement": {
+        "name": "Wynik testu kanału {head}"
+      },
+      "regulation_potency": {
+        "name": "Moc suplementu kanału {head}"
+      },
+      "regulation_reagent": {
+        "name": "Zużyty odczynnik kanału {head}"
+      },
+      "regulation_tank_volume": {
+        "name": "Objętość wody w zbiorniku kanału {head}"
+      },
+      "regulation_target": {
+        "name": "Cel regulacji kanału {head}"
+      },
+      "regulation_tolerance": {
+        "name": "Tolerancja regulacji kanału {head}"
+      }
+    },
+    "select": {
+      "regulation_mode": {
+        "name": "Regulacja dozowania kanału {head}",
+        "state": {
+          "off": "Wyłączona",
+          "assisted": "Dozowanie wspomagane"
+        }
+      },
+      "regulation_parameter": {
+        "name": "Regulowany parametr kanału {head}",
+        "state": {
+          "kh": "KH / Alkaliczność",
+          "ca": "Wapń",
+          "mg": "Magnez",
+          "k": "Potas",
+          "no3": "Azotany",
+          "po4": "Fosforany",
+          "i": "Jod",
+          "fe": "Żelazo",
+          "salinity": "Zasolenie",
+          "sr": "Stront"
+        }
+      },
+      "regulation_test_kit": {
+        "name": "Zestaw testowy kanału {head}",
+        "state": {
+          "manual": "Wpisane ręcznie"
+        }
+      },
+      "doser_supplement": {
+        "name": "Suplement głowicy {head}",
+        "state": {
+          "none": "Brak"
+        }
+      }
+    },
     "sensor": {
       "corals": {
         "name": "Koralowce",
@@ -130,6 +224,9 @@
             "name": "Liczba gatunków"
           }
         }
+      },
+      "doser_heads": {
+        "name": "Głowice dozownika"
       },
       "feedings_today": {
         "name": "Karmienia dzisiaj",
@@ -182,6 +279,30 @@
       "ph_swing_24h": {
         "name": "Wahania pH (24 h)"
       },
+      "regulation_consumption": {
+        "name": "Zużycie kanału {head}"
+      },
+      "regulation_last_measurement": {
+        "name": "Ostatni wynik testu kanału {head}"
+      },
+      "regulation_proposed_dose": {
+        "name": "Proponowana dawka dzienna kanału {head}"
+      },
+      "regulation_status": {
+        "name": "Stan regulacji kanału {head}",
+        "state": {
+          "off": "Wyłączona",
+          "not_configured": "Nieskonfigurowana",
+          "waiting_data": "Oczekiwanie na dane",
+          "in_range": "W normie",
+          "proposal": "Zaproponowano nową dawkę",
+          "dose_confirmed": "Obecna dawka potwierdzona",
+          "retest_suggested": "Zalecany ponowny test"
+        }
+      },
+      "regulation_tank_volume_used": {
+        "name": "Użyta objętość wody kanału {head}"
+      },
       "water_volume": {
         "name": "Objętość wody",
         "state_attributes": {
@@ -192,9 +313,28 @@
             "name": "Urządzenia"
           }
         }
+      },
+      "doser_schedule": {
+        "name": "Program głowicy {head}",
+        "state": {
+          "none": "Brak",
+          "single": "Pojedynczy",
+          "hourly": "24 godziny",
+          "timer": "Timer",
+          "custom": "Własny"
+        }
       }
     },
     "switch": {
+      "catalog_auto_update": {
+        "name": "Automatyczne aktualizacje katalogu"
+      },
+      "maint_doser_calibration_notify": {
+        "name": "Głowica {head} kalibracja (powiadomienie)"
+      },
+      "maint_doser_tube_notify": {
+        "name": "Głowica {head} wymiana wężyka (powiadomienie)"
+      },
       "monitoring_pause": {
         "name": "Wstrzymaj monitorowanie",
         "state_attributes": {
@@ -235,6 +375,15 @@
     },
     "unknown_test": {
       "message": "Brak testu {parameter} zapisanego {at}."
+    },
+    "unknown_doser_head": {
+      "message": "Brak głowicy {head} w dozowniku {device}."
+    },
+    "invalid_doser_schedule": {
+      "message": "Program nie wysłany: {error}"
+    },
+    "doser_schedule_not_sent": {
+      "message": "Pompa nie przyjęła programu: {error}"
     }
   },
   "selector": {
@@ -514,6 +663,24 @@
         "at": {
           "name": "Zmierzono",
           "description": "Data wyniku do zmiany, tak jak podaje ją czujnik chemii."
+        }
+      }
+    },
+    "doser_schedule": {
+      "name": "Zaprogramuj głowicę dozownika",
+      "description": "Wysyła program do głowicy dozownika innej firmy (Chihiros), w postaci harmonogramu ReefDose.",
+      "fields": {
+        "device_id": {
+          "name": "Dozownik",
+          "description": "Pompa dozująca."
+        },
+        "head": {
+          "name": "Głowica",
+          "description": "Numer głowicy."
+        },
+        "schedule": {
+          "name": "Program",
+          "description": "type (single, hourly, timer, custom), dd (dawka dzienna, mL), days (1 = poniedziałek do 7), time, min lub intervals."
         }
       }
     }

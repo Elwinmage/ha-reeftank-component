@@ -36,6 +36,7 @@ from .const import (
     TEST_SYMBOLS,
     TEST_UNITS,
 )
+from .doser.entities import async_setup_doser_platform
 
 # Recorded tests shown in a chemistry sensor's history attribute.
 from .entity import MonitoringEntity, ReefTankEntity
@@ -78,6 +79,8 @@ async def async_setup_entry(
     for aquarium_id in data.store.ids():
         _add(aquarium_id)
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_AQUARIUM_ADDED, _add))
+    # Map and regulation results of the dosers
+    async_setup_doser_platform(hass, entry, async_add_entities, "sensor")
 
 
 class _CountSensor(ReefTankEntity, SensorEntity):

@@ -244,6 +244,17 @@ Et l'appareil *ReefTank catalog* :
 | `update.reeftank_catalog` | Version du catalogue installée et dernière publiée |
 | `button.reeftank_catalog_check_for_updates` | Vérifie tout de suite si une nouvelle version existe |
 
+## Pompes doseuses Chihiros
+
+Les pompes doseuses Chihiros de l'une ou l'autre intégration [chihiros](https://github.com/TheMicDiet/chihiros-led-control) (celle de TheMicDiet) ou [celle de SH1FT-W](https://github.com/SH1FT-W/chihiros) (Bluetooth) sont pilotées sans la modifier. ReefTank ajoute à l'appareil de la pompe ce dont ha-reef-card et les doseuses ReefTech ont besoin :
+
+- `doser_heads` : les entités de la pompe, tête par tête, sous les mêmes clés quelle que soit l'intégration (sans elles la carte ne distingue pas les têtes)
+- par tête, son **supplément** (`doser_supplement`), choisi dans le catalogue des suppléments ; le choisir règle la taille du récipient de l'intégration sur la plus grande contenance vendue
+- par tête, son **programme** (`doser_schedule`) sous la forme d'un programme ReefDose (unique, 24 heures, minuterie, personnalisé, les jours), envoyé par le service `doser_schedule` : par l'éditeur de programme de l'intégration de TheMicDiet, ou `set_dosing_program` de celle de SH1FT-W
+- par tête, le **dosage assisté** de la ReefDose : les tests de l'aquarium où la pompe est placée (ou du seul aquarium), les volumes que la pompe déclare dosés ; une dose s'applique au programme de la tête, et elle est proposée à `water_test` / `dose_advice` / `dose_apply`
+- par tête, deux tâches de maintenance : étalonnage (toutes les 4 semaines, faite d'elle-même quand la pompe signale un étalonnage) et remplacement du tuyau (tous les 6 mois)
+- les **tests d'eau**, les **paramètres** et les **suppléments** du [catalogue ReefTech](https://github.com/Elwinmage/reeftech-catalog), téléchargés et tenus à jour dès qu'une pompe est pilotée (appareil *ReefTank dosing catalog* : une entité de mise à jour par section, mises à jour automatiques, *Mettre à jour maintenant*) ; l'instantané livré avec ReefTank sert avant le premier téléchargement et hors ligne
+
 ## Services
 
 | Service | Effet |
@@ -258,6 +269,7 @@ Et l'appareil *ReefTank catalog* :
 | `reeftank.water_test_delete` | Supprime un résultat enregistré (test raté) |
 | `reeftank.dose_advice` | Donne le dernier test d'une chimie avec sa tendance et la dose que propose chaque pompe en dosage assisté ; `water_test` répond la même chose quand une réponse est demandée |
 | `reeftank.dose_apply` | Envoie une dose proposée à sa pompe doseuse (`advice` : l'identifiant renvoyé avec la proposition) |
+| `reeftank.doser_schedule` | Envoie un programme à une tête d'une doseuse Chihiros (`device_id`, `head`, `schedule` sous la forme ReefDose) |
 
 `aquarium` est le nom, l'identifiant ou l'identifiant d'appareil de l'aquarium.
 

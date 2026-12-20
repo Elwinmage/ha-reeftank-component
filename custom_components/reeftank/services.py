@@ -45,6 +45,7 @@ from .const import (
     FEED_MANUAL,
     SERVICE_DOSE_ADVICE,
     SERVICE_DOSE_APPLY,
+    SERVICE_DOSER_SCHEDULE,
     SERVICE_FEED,
     SERVICE_LIVESTOCK_ADD,
     SERVICE_LIVESTOCK_REMOVE,
@@ -54,6 +55,7 @@ from .const import (
     SERVICE_WATER_TEST_DELETE,
     SERVICE_WATER_TEST_UPDATE,
 )
+from .doser import schedule as doser_schedule
 from .feeding import default_kind
 from .models import (
     LIVESTOCK_KINDS,
@@ -168,6 +170,15 @@ def _unknown_test(parameter: str, at: datetime) -> ServiceValidationError:
         translation_key="unknown_test",
         translation_placeholders={"parameter": parameter, "at": at.isoformat()},
     )
+
+
+DOSER_SCHEDULE_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+        vol.Required("head"): vol.All(vol.Coerce(int), vol.Range(min=1, max=8)),
+        vol.Required("schedule"): dict,
+    }
+)
 
 
 def _runtime(hass: HomeAssistant) -> ReefTankData:
@@ -308,6 +319,37 @@ def async_register_services(hass: HomeAssistant) -> None:
             )
         return None
 
+    async def handle_doser_schedule(call: ServiceCall) -> ServiceResponse:
+        data = _runtime(hass)
+        device_id, head = call.data["device_id"], call.data["head"]
+        pump = data.dosers.pumps.get(device_id)
+        if pump is None or head not in pump.heads:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_doser_head",
+                translation_placeholders={"device": device_id, "head": str(head)},
+            )
+        try:
+            sent = await doser_schedule.async_write(
+                hass, pump, head, call.data["schedule"]
+            )
+        except (ValueError, TypeError, KeyError) as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_doser_schedule",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        except Exception as err:
+            # Bluetooth errors are not Home Assistant ones: say what failed
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="doser_schedule_not_sent",
+                translation_placeholders={
+                    "error": str(err) or type(err).__name__,
+                },
+            ) from err
+        return {"schedule": sent} if call.return_response else None
+
     async def handle_water_test_update(call: ServiceCall) -> None:
         data = _runtime(hass)
         aquarium_id = _resolve(hass, data, call.data[ATTR_AQUARIUM])
@@ -366,6 +408,13 @@ def async_register_services(hass: HomeAssistant) -> None:
         SERVICE_DOSE_APPLY,
         handle_dose_apply,
         schema=DOSE_APPLY_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_DOSER_SCHEDULE,
+        handle_doser_schedule,
+        schema=DOSER_SCHEDULE_SCHEMA,
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(

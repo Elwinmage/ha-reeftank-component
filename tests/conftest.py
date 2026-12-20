@@ -37,10 +37,19 @@ def _isolated_config(hass: HomeAssistant, tmp_path: Path) -> None:
     hass.config.config_dir = str(tmp_path / "config")
 
 
+#: Releases of the ReefTech catalog sections the dosers read
+DOSING_MANIFEST_URL = (
+    "https://github.com/Elwinmage/reeftech-catalog/releases/download/"
+    "{section}-latest/manifest.json"
+)
+
+
 @pytest.fixture(autouse=True)
 def _no_catalog_release(aioclient_mock: Any) -> Any:
     """GitHub unreachable unless a test publishes a release."""
     aioclient_mock.get(MANIFEST_URL, status=404)
+    for section in ("water_tests", "parameters", "supplements"):
+        aioclient_mock.get(DOSING_MANIFEST_URL.format(section=section), status=404)
     return aioclient_mock
 
 

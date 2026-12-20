@@ -10,7 +10,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import KEY_MONITORING_PAUSE, SIGNAL_AQUARIUM_ADDED
+from .catalog_runtime import catalog_entities
+from .const import DOMAIN, KEY_MONITORING_PAUSE, SIGNAL_AQUARIUM_ADDED
+from .doser.entities import async_setup_doser_platform
 from .entity import MonitoringEntity
 
 if TYPE_CHECKING:
@@ -32,6 +34,10 @@ async def async_setup_entry(
     for aquarium_id in data.store.ids():
         _add(aquarium_id)
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_AQUARIUM_ADDED, _add))
+    # Notification switches of the dosers' maintenance tasks
+    async_setup_doser_platform(hass, entry, async_add_entities, "switch")
+    # Automatic update of the dosing catalogs, when set up
+    async_add_entities(catalog_entities(hass, entry, DOMAIN, "switch"))  # type: ignore[arg-type]
 
 
 class MonitoringPauseSwitch(MonitoringEntity, SwitchEntity):

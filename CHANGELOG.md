@@ -1,5 +1,42 @@
 # Unreleased
 
+- Chihiros dosing pumps (ha-reef-card #135): ReefTank drives the pumps of
+  either `chihiros` integration without changing it,
+  [TheMicDiet's](https://github.com/TheMicDiet/chihiros-led-control) or
+  [SH1FT-W's](https://github.com/SH1FT-W/chihiros) (found by their entities,
+  whichever is installed). On the pump's device it adds:
+  - `doser_heads`: the map of the pump's entities, head by head, under the
+    same keys whatever the integration (the head is only in their unique ids,
+    which ha-reef-card cannot read);
+  - per head, `doser_supplement`: the supplement, chosen in the supplements
+    catalog (a select, like the Reefdoser EVO of aquamedic); choosing one sets
+    the container size of the integration to the largest bottle it is sold
+    in. Without one, the bottle is drawn from the name of the head in
+    TheMicDiet's integration;
+  - per head, `doser_schedule`: its program in the shape of a ReefDose
+    schedule (single, 24 hours, timer, custom, the days), what its
+    integration can program, and the new `doser_schedule` action sending one
+    (TheMicDiet's schedule editor and its "save schedule", or SH1FT-W's
+    `set_dosing_program`), checked against the app's limits;
+  - per head, the **assisted dosing** of the ReefDose (same entities, same
+    computation, `doser/regulation_core.py` and `catalog_tables.py` copied
+    from ha-reefbeat-component by `scripts/sync_regulation_core.py`): tests
+    are the aquarium's own (the aquarium the pump is placed on, or the only
+    one), dosed volumes the pump's counter, a dose applied to the program of
+    the head (its daily dose, or the timer doses rescaled). Offered to
+    `water_test` / `dose_advice` / `dose_apply` like the other dosers;
+  - per head, two **maintenance tasks** (calibration, every 4 weeks, done by
+    itself when the pump reports a calibration; tube replacement, every
+    6 months), with the `reef_role` contract of the ReefTech integrations.
+- ReefTech catalog: as soon as a doser is driven, ReefTank downloads the
+  **water tests**, **parameters** and **supplements** sections and keeps them
+  up to date (*ReefTank dosing catalog* device: an update entity per section,
+  automatic updates switch, *Update now* button; websocket
+  `reeftank/dosing/catalog`), like redsea and aquamedic. The built-in
+  snapshots serve before the first download and offline. A first pump found
+  after start-up reloads the entry to set them up.
+- New platforms: number, select, date.
+
 # v1.5.0
 
 - Water tests: `water_test` can answer. Called with a response, it returns
