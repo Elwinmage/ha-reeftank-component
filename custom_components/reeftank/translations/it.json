@@ -410,10 +410,13 @@
         "sr": "Stronzio",
         "i": "Iodio",
         "fe": "Ferro",
+        "nh3": "Ammoniaca libera (NH3)",
+        "nh4": "Ammonio (NH4)",
         "no2": "Nitrito",
         "no3": "Nitrato",
         "po4": "Fosfato",
-        "salinity": "Salinità"
+        "salinity": "Salinità",
+        "o2": "Ossigeno disciolto (O2)"
       }
     }
   },

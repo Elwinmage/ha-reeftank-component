@@ -410,10 +410,13 @@
         "sr": "Stront",
         "i": "Jod",
         "fe": "Żelazo",
+        "nh3": "Wolny amoniak (NH3)",
+        "nh4": "Amon (NH4)",
         "no2": "Azotyn",
         "no3": "Azotan",
         "po4": "Fosforan",
-        "salinity": "Zasolenie"
+        "salinity": "Zasolenie",
+        "o2": "Tlen rozpuszczony (O2)"
       }
     }
   },

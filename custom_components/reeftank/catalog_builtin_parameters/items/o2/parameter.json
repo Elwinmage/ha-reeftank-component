@@ -1,0 +1,19 @@
+{
+  "name": {
+    "en": "Dissolved oxygen",
+    "fr": "Oxygène dissous"
+  },
+  "symbol": "O2",
+  "category": "physical",
+  "unit": "mg_l",
+  "decimals": 1,
+  "icon": "mdi:chart-bubble",
+  "range": {
+    "min": 5,
+    "max": 10,
+    "low": 6,
+    "high": 9,
+    "optimal": 7
+  },
+  "source": "Saturation in reef water at 24-27 °C is about 6.5-7 mg/L; below 6 the fish suffer"
+}

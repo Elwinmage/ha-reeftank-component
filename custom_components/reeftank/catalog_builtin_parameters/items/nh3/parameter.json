@@ -1,0 +1,19 @@
+{
+  "name": {
+    "en": "Ammonia (free)",
+    "fr": "Ammoniac (libre)"
+  },
+  "symbol": "NH3",
+  "category": "nutrient",
+  "unit": "ppm",
+  "decimals": 3,
+  "icon": "mdi:molecule",
+  "range": {
+    "min": 0,
+    "max": 0.05,
+    "low": 0,
+    "high": 0.02,
+    "optimal": 0
+  },
+  "source": "Common aquarium range: free ammonia is toxic, the target is zero (Seneye alert level 0.02 ppm)"
+}

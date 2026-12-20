@@ -1,5 +1,18 @@
 # Unreleased
 
+- Seneye monitors (ha-reef-card #136): new chemistries `nh3` (free
+  ammonia, ppm), `nh4` (ammonium, ppm) and `o2` (dissolved oxygen, mg/L),
+  each a sensor and a `water_test` option, without regulation (no ReefDose
+  head can be set to them); their reference bands come with the parameters
+  catalog.
+- Measurement sources: a chemistry can follow an entity of another
+  integration (`monitoring.sources`, `{chemistry: entity_id | null}`). Its
+  sensor shows the newest of the last test and of that measurement, with
+  `source`, `source_entity` and `measured_at` attributes. A Seneye placed on
+  a view of the aquarium is linked by itself (NH3, NH4, O2 of the
+  [seneye](https://github.com/krisrice1990-alt/seneye) integration, left
+  unchanged); `null` turns a source off.
+
 - Chihiros dosing pumps (ha-reef-card #135): ReefTank drives the pumps of
   either `chihiros` integration without changing it,
   [TheMicDiet's](https://github.com/TheMicDiet/chihiros-led-control) or

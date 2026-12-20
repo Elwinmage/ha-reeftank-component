@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.sensor import (
@@ -11,10 +12,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import UnitOfVolume
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.event import (
+    async_track_state_change_event,
+    async_track_time_change,
+)
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -41,6 +45,7 @@ from .doser.entities import async_setup_doser_platform
 # Recorded tests shown in a chemistry sensor's history attribute.
 from .entity import MonitoringEntity, ReefTankEntity
 from .models import coral_counts, fish_counts, placed_devices
+from .sources import measurement, resolve_sources
 
 if TYPE_CHECKING:
     from . import ReefTankConfigEntry, ReefTankData
@@ -297,13 +302,17 @@ class WaterVolumeSensor(ReefTankEntity, SensorEntity):
 
 
 class ChemistrySensor(MonitoringEntity, SensorEntity):
-    """Last hand-entered test of one chemistry: the aquarium's own value.
+    """The aquarium's own value of one chemistry: its last test or measurement.
 
     Like WaterVolumeSensor, it carries the aquarium's cloud link and placed
     devices as attributes, so the redsea integration reads a ReefDose head's
     chemistry here (by the ``_<parameter>`` id suffix) without depending on
-    reeftank. The ``measurements`` attribute is the recent history, in the
-    shape the monitoring and the card already read.
+    reeftank. The ``measurements`` attribute is the recent history of the
+    tests, in the shape the monitoring and the card already read.
+
+    A chemistry measured by another integration (a Seneye, see sources.py)
+    shows the newest of the last test and of that measurement; ``source``
+    says which one the state is.
     """
 
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -311,6 +320,8 @@ class ChemistrySensor(MonitoringEntity, SensorEntity):
     def __init__(self, data: ReefTankData, aquarium_id: str, parameter: str) -> None:
         """Create the sensor of one chemistry."""
         self._parameter = parameter
+        self._source_entity: str | None = None
+        self._unsub_source: Callable[[], None] | None = None
         self._attr_native_unit_of_measurement = TEST_UNITS[parameter]
         self._attr_suggested_display_precision = TEST_DECIMALS[parameter]
         super().__init__(data, aquarium_id, parameter)
@@ -318,12 +329,58 @@ class ChemistrySensor(MonitoringEntity, SensorEntity):
         self._attr_translation_key = None
         self._attr_name = TEST_SYMBOLS[parameter]
 
+    async def async_added_to_hass(self) -> None:
+        """Follow the source entity too, once the sensor is in hass."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self._untrack_source)
+        self._update_from_document()
+
+    @callback
+    def _untrack_source(self) -> None:
+        if self._unsub_source is not None:
+            self._unsub_source()
+            self._unsub_source = None
+
+    @callback
+    def _track_source(self, entity_id: str | None) -> None:
+        """Listen to the source entity (again when it changed)."""
+        if entity_id == self._source_entity and (
+            entity_id is None or self._unsub_source is not None
+        ):
+            return
+        self._untrack_source()
+        self._source_entity = entity_id
+        if entity_id is not None:
+            self._unsub_source = async_track_state_change_event(
+                self.hass, [entity_id], self._on_source
+            )
+
+    @callback
+    def _on_source(self, _event: Event[EventStateChangedData]) -> None:
+        self._update_from_document()
+        self.async_write_ha_state()
+
     def _update_from_document(self) -> None:
-        """Last test value as the state, history and links as attributes."""
+        """Newest of test and measurement as the state, history and links."""
         monitoring = self._data.monitoring
         last = monitoring.last_test(self._aquarium_id, self._parameter)
         history = monitoring.tests_of(self._aquarium_id, self._parameter)
-        self._attr_native_value = last[1] if last is not None else None
+        measured = None
+        if self.hass is not None:
+            source = resolve_sources(self.hass, self._doc).get(self._parameter)
+            self._track_source(source)
+            if source is not None:
+                measured = measurement(
+                    self.hass.states.get(source), TEST_DECIMALS[self._parameter]
+                )
+        use_measure = measured is not None and (
+            last is None or measured.at.timestamp() >= last[0]
+        )
+        if use_measure:
+            assert measured is not None
+            self._attr_native_value = measured.value
+        else:
+            self._attr_native_value = last[1] if last is not None else None
         self._attr_extra_state_attributes = {
             # Marks the sensor to readers (redsea, the card) unambiguously,
             # whatever the entity id a short chemistry key (i, k) ends up with.
@@ -338,6 +395,10 @@ class ChemistrySensor(MonitoringEntity, SensorEntity):
                 if last is not None
                 else None
             ),
+            # Where the state comes from: the last test or the source entity
+            "source": "sensor" if use_measure else "test" if last else None,
+            "source_entity": self._source_entity,
+            "measured_at": (measured.at.isoformat() if measured is not None else None),
             "measurements": [
                 {
                     "at": dt_util.utc_from_timestamp(at).isoformat(),

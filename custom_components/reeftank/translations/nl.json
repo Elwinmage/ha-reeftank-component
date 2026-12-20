@@ -410,10 +410,13 @@
         "sr": "Strontium",
         "i": "Jodium",
         "fe": "IJzer",
+        "nh3": "Vrije ammoniak (NH3)",
+        "nh4": "Ammonium (NH4)",
         "no2": "Nitriet",
         "no3": "Nitraat",
         "po4": "Fosfaat",
-        "salinity": "Zoutgehalte"
+        "salinity": "Zoutgehalte",
+        "o2": "Opgeloste zuurstof (O2)"
       }
     }
   },

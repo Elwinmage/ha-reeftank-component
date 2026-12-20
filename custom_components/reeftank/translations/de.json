@@ -410,10 +410,13 @@
         "sr": "Strontium",
         "i": "Jod",
         "fe": "Eisen",
+        "nh3": "Freies Ammoniak (NH3)",
+        "nh4": "Ammonium (NH4)",
         "no2": "Nitrit",
         "no3": "Nitrat",
         "po4": "Phosphat",
-        "salinity": "Salzgehalt"
+        "salinity": "Salzgehalt",
+        "o2": "Gelöster Sauerstoff (O2)"
       }
     }
   },

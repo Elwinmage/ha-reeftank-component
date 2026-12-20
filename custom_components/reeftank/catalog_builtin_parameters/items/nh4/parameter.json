@@ -1,0 +1,19 @@
+{
+  "name": {
+    "en": "Ammonium",
+    "fr": "Ammonium"
+  },
+  "symbol": "NH4",
+  "category": "nutrient",
+  "unit": "ppm",
+  "decimals": 3,
+  "icon": "mdi:molecule",
+  "range": {
+    "min": 0,
+    "max": 0.25,
+    "low": 0,
+    "high": 0.1,
+    "optimal": 0
+  },
+  "source": "Common reef-keeping range: total ammonia should stay near zero"
+}

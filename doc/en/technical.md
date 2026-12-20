@@ -515,7 +515,7 @@ removed with it (unique ids derived from the aquarium id).
 | `binary_sensor.<tank>_*` | The six alarms (§18); unknown while they cannot be told | Figures explaining each one |
 | `switch.<tank>_pause_monitoring` | On during a pause; turns off by itself | `until` |
 | `sensor.<tank>_water_volume` | `water_volume_l` (L), unknown when unset | `cloud` (the document's), `device_ids` (devices placed on the views) |
-| `sensor.<tank>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no2`, `_no3`, `_po4`, `_salinity` | Last test of the chemistry, in its unit (dKH, ppm, ppb, ppt); unknown before a first test | `reef_parameter`, `aquarium`, `tested_at`, `measurements` (the recent tests), `cloud`, `device_ids` |
+| `sensor.<tank>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_nh3`, `_nh4`, `_no2`, `_no3`, `_po4`, `_salinity`, `_o2` | Last test of the chemistry, in its unit (dKH, ppm, ppb, ppt, mg/L), or the newest measurement of its source (§ Measurement sources); unknown before either | `reef_parameter`, `aquarium`, `tested_at`, `measurements` (the recent tests), `source` (`test`, `sensor`), `source_entity`, `measured_at`, `cloud`, `device_ids` |
 
 - The population history comes for free from the recorder on the count
   sensors.
@@ -1016,6 +1016,7 @@ every open editor into a conflict.
   "ph_calibration_entity": "sensor.tank_ph_last_adjustment",
   "orp_calibration_entity": "sensor.tank_orp_last_adjustment",
   "pause_entities": ["switch.ph_probe_maintenance"],
+  "sources": {"nh3": "sensor.reef_ammonia_nh3", "o2": null},
   "learning_days": 14, "ph_base_drop": 0.1, "ph_swing_pct": 50,
   "ph_profile_band": 0.05, "ph_profile_hours": 4,
   "orp_drop_mv": 30, "orp_drop_hours": 12,
@@ -1097,6 +1098,26 @@ attribute, when it has one, gives the tests with their dates, leaving out those
 flagged `suspect`; otherwise each new value is a test. A head regulating another
 parameter gives ppm, and is ignored. Tests are not samples: they need no baseline
 and stay valid during a pause. The last 100 are kept.
+
+### Measurement sources
+
+A chemistry can also be measured by an entity of another integration, such as
+a Seneye monitor in the water (a reading every 30 minutes). Its chemistry
+sensor then shows the newest of the last recorded test and of that
+measurement: `source` says which (`test` or `sensor`), `measured_at` when the
+entity was last updated. The tests are kept apart: `measurements` lists the
+recorded tests only, and the measurements are not filed as tests (the recorder
+keeps the sensor's history). The state is what `redsea` reads for a ReefDose
+head: give a source to a regulated chemistry (KH, Ca...) only when its readings
+are worth dosing on.
+
+`sources` maps a chemistry to its entity. A chemistry left out is linked
+automatically to a device placed on a view of the aquarium whose integration
+is known, by the unique id suffix of its entity: for the
+[seneye](https://github.com/krisrice1990-alt/seneye) integration, `nh3`,
+`nh4` and `o2` (pH and temperature are not chemistries: give the Seneye pH as
+`ph_entity` to monitor it). The first placed device wins. `null` turns the
+source of a chemistry off, automatic link included.
 
 `kh_estimated` needs a test less than 14 days old and the CO2:
 `last test × 10^(pH − pH at the test) × CO2 / CO2 at the test`, on 24-hour means

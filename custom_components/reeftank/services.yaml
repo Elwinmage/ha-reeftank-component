@@ -251,10 +251,13 @@ water_test:
             - sr
             - i
             - fe
+            - nh3
+            - nh4
             - no2
             - no3
             - po4
             - salinity
+            - o2
     value:
       required: true
       example: 8.2
@@ -289,10 +292,13 @@ dose_advice:
             - sr
             - i
             - fe
+            - nh3
+            - nh4
             - no2
             - no3
             - po4
             - salinity
+            - o2
 
 dose_apply:
   fields:
@@ -343,10 +349,13 @@ water_test_update:
             - sr
             - i
             - fe
+            - nh3
+            - nh4
             - no2
             - no3
             - po4
             - salinity
+            - o2
     at:
       required: true
       selector:
@@ -385,10 +394,13 @@ water_test_delete:
             - sr
             - i
             - fe
+            - nh3
+            - nh4
             - no2
             - no3
             - po4
             - salinity
+            - o2
     at:
       required: true
       selector:

@@ -21,6 +21,7 @@ from typing import Any, cast
 
 from .compat import vol
 from .const import (
+    CHEMISTRIES,
     DEFAULT_DEDUP_S,
     DEFAULT_FEED_DURATION_S,
     DEFAULT_KH_CHANGE_MAX,
@@ -397,6 +398,11 @@ MONITORING_SCHEMA = vol.Schema(
         vol.Optional("orp_calibration_entity"): vol.Any(None, _entity_id),
         # Analysis suspended while any of those is on
         vol.Optional("pause_entities", default=list): [_entity_id],
+        # Chemistries measured by an entity of another integration (a Seneye
+        # in the water): None turns the automatic link off (see sources.py)
+        vol.Optional("sources", default=dict): {
+            vol.In(CHEMISTRIES): vol.Any(None, _entity_id)
+        },
         vol.Optional("learning_days", default=DEFAULT_LEARNING_DAYS): _range(
             int, 7, 30
         ),

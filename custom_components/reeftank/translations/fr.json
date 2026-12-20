@@ -410,10 +410,13 @@
         "sr": "Strontium",
         "i": "Iode",
         "fe": "Fer",
+        "nh3": "Ammoniac libre (NH3)",
+        "nh4": "Ammonium (NH4)",
         "no2": "Nitrite",
         "no3": "Nitrate",
         "po4": "Phosphate",
-        "salinity": "Salinité"
+        "salinity": "Salinité",
+        "o2": "Oxygène dissous (O2)"
       }
     }
   },

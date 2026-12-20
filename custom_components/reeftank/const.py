@@ -137,10 +137,13 @@ TEST_UNITS: Final = {
     "sr": "ppm",
     "i": "ppb",
     "fe": "ppb",
+    "nh3": "ppm",
+    "nh4": "ppm",
     "no2": "ppm",
     "no3": "ppm",
     "po4": "ppm",
     "salinity": "ppt",
+    "o2": "mg/L",
 }
 # Digits shown; also how a recorded value is rounded.
 TEST_DECIMALS: Final = {
@@ -151,10 +154,13 @@ TEST_DECIMALS: Final = {
     "sr": 1,
     "i": 0,
     "fe": 1,
+    "nh3": 3,
+    "nh4": 3,
     "no2": 2,
     "no3": 1,
     "po4": 3,
     "salinity": 0,
+    "o2": 1,
 }
 # Short label shown as the entity name: a universal chemistry symbol, so the
 # sensors need no per-locale translation.
@@ -166,12 +172,28 @@ TEST_SYMBOLS: Final = {
     "sr": "Sr",
     "i": "I",
     "fe": "Fe",
+    "nh3": "NH3",
+    "nh4": "NH4",
     "no2": "NO2",
     "no3": "NO3",
     "po4": "PO4",
     "salinity": "Salinity",
+    "o2": "O2",
 }
 CHEMISTRIES: Final = tuple(TEST_UNITS)
+
+# Measurement sources: a chemistry may also be measured by an entity of
+# another integration (a monitor in the water). The aquarium's chemistry
+# sensor then shows the newest of the last test and that measurement.
+# Sources are set in `monitoring.sources` ({chemistry: entity_id | None});
+# a chemistry left out is linked automatically when a device of a known
+# platform is placed in the aquarium: platform -> {chemistry: unique_id
+# suffix of its entity}. None in the document turns that off.
+SOURCE_PLATFORMS: Final = {
+    # krisrice1990-alt/seneye: unique_id "<account>_<device>_<reading>"
+    # check-third-party: uses nh3, nh4, o2
+    "seneye": {"nh3": "_nh3", "nh4": "_nh4", "o2": "_o2"},
+}
 # Tests kept per chemistry: three months at one a day, a year and more weekly.
 TESTS_KEPT: Final = 100
 
