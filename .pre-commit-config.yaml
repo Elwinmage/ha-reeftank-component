@@ -21,6 +21,9 @@ repos:
           - colorama>=0.4.6
           - pyright>=1.1.414
           - pytest-homeassistant-custom-component>=0.13.368
+          # habluetooth 10 dropped util.recover_adapter, still patched by the
+          # pytest-homeassistant-custom-component plugin: drop once it follows
+          - "habluetooth<10"
           - pytest>=9.0.3
           - pytest-asyncio>=1.4.0
           - pytest-cov>=7.1.0
@@ -86,6 +89,9 @@ repos:
           - pyright>=1.1.414
           # Provide Home Assistant modules/types in the hook env.
           - pytest-homeassistant-custom-component>=0.13.368
+          # habluetooth 10 dropped util.recover_adapter, still patched by the
+          # pytest-homeassistant-custom-component plugin: drop once it follows
+          - "habluetooth<10"
           # used by check_translation.py
           - colorama>=0.4.6
         pass_filenames: false
@@ -102,6 +108,9 @@ repos:
           - pytest-asyncio>=1.4.0
           - pytest-cov>=7.1.0
           - pytest-homeassistant-custom-component>=0.13.368
+          # habluetooth 10 dropped util.recover_adapter, still patched by the
+          # pytest-homeassistant-custom-component plugin: drop once it follows
+          - "habluetooth<10"
 
       - id: display_coverage
         name: 100% coverage
