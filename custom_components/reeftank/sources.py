@@ -22,11 +22,16 @@ from datetime import datetime
 from math import isfinite
 from typing import Any
 
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 
 from .const import CHEMISTRIES, SOURCE_PLATFORMS
+from .doser.regulation_core import unit_factor
 from .models import placed_devices
 
 _INVALID = (None, "", STATE_UNAVAILABLE, STATE_UNKNOWN)
@@ -89,8 +94,14 @@ def resolve_sources(hass: HomeAssistant, doc: Mapping[str, Any]) -> dict[str, st
     return sources
 
 
-def measurement(state: State | None, decimals: int) -> Measurement | None:
-    """The numeric reading of a source, None when it has none."""
+def measurement(
+    state: State | None, decimals: int, unit: str | None = None
+) -> Measurement | None:
+    """The numeric reading of a source, None when it has none.
+
+    Given in ``unit``, the one the chemistry is counted in: a Seneye gives its
+    NH4 in ppb or in ppm, as set in the options of its integration.
+    """
     if state is None or state.state in _INVALID:
         return None
     try:
@@ -99,5 +110,7 @@ def measurement(state: State | None, decimals: int) -> Measurement | None:
         return None
     if not isfinite(value):
         return None
+    if unit is not None:
+        value *= unit_factor(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), unit)
     # A monitor re-sends an unchanged value: it was still measured then.
     return Measurement(round(value, decimals), state.last_updated, state.entity_id)

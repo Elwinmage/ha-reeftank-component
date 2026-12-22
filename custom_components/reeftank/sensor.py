@@ -371,7 +371,9 @@ class ChemistrySensor(MonitoringEntity, SensorEntity):
             self._track_source(source)
             if source is not None:
                 measured = measurement(
-                    self.hass.states.get(source), TEST_DECIMALS[self._parameter]
+                    self.hass.states.get(source),
+                    TEST_DECIMALS[self._parameter],
+                    TEST_UNITS[self._parameter],
                 )
         use_measure = measured is not None and (
             last is None or measured.at.timestamp() >= last[0]

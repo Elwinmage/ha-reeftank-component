@@ -198,3 +198,31 @@ def test_measurement_needs_a_finite_number() -> None:
     assert measured is not None
     assert measured.value == 0.004
     assert measured.entity_id == "sensor.reef_nh3"
+
+
+def test_measurement_is_given_in_the_unit_of_the_chemistry() -> None:
+    """ppb, ppm and mg/L are converted; an unknown unit is left alone."""
+
+    def read(value: str, source: str | None, unit: str | None) -> float:
+        attributes = {"unit_of_measurement": source} if source else {}
+        measured = measurement(State("sensor.x", value, attributes), 3, unit)
+        assert measured is not None
+        return measured.value
+
+    assert read("69.63", "ppb", "ppm") == 0.07
+    assert read("0.0696", "ppm", "ppm") == 0.07
+    assert read("6.8", "ppm", "mg/L") == 6.8
+    assert read("0.06", "ppm", "ppb") == 60
+    assert read("8.2", "dKH", "dKH") == 8.2
+    assert read("0.02", None, "ppm") == 0.02
+    assert read("69.63", "ppb", None) == 69.63
+
+
+async def test_seneye_nh4_in_ppb(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """The NH4 of a Seneye, in ppb by default, is shown in ppm."""
+    device_id, ids = _seneye(hass)
+    hass.states.async_set(ids["nh4"], "69.63", {"unit_of_measurement": "ppb"})
+    await _save(entry, hass, views=_placed(sample_document(), device_id))
+    state = state_of(hass, "sensor.reefer_425_nh4")
+    assert float(state.state) == 0.07
+    assert state.attributes["unit_of_measurement"] == "ppm"

@@ -12,6 +12,8 @@
   a view of the aquarium is linked by itself (NH3, NH4, O2 of the
   [seneye](https://github.com/krisrice1990-alt/seneye) integration, left
   unchanged); `null` turns a source off.
+  A measurement is converted to the unit of the chemistry (ppb, ppm, mg/L):
+  the NH4 of a Seneye comes in ppb unless its options say ppm.
 
 - Chihiros dosing pumps (ha-reef-card #135): ReefTank drives the pumps of
   either `chihiros` integration without changing it,

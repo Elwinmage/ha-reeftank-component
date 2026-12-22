@@ -1107,7 +1107,8 @@ sensor then shows the newest of the last recorded test and of that
 measurement: `source` says which (`test` or `sensor`), `measured_at` when the
 entity was last updated. The tests are kept apart: `measurements` lists the
 recorded tests only, and the measurements are not filed as tests (the recorder
-keeps the sensor's history). The state is what `redsea` reads for a ReefDose
+keeps the sensor's history). It is converted to the unit of the chemistry
+when the entity reads in another one (ppb, ppm, mg/L). The state is what `redsea` reads for a ReefDose
 head: give a source to a regulated chemistry (KH, Ca...) only when its readings
 are worth dosing on.
 
