@@ -93,8 +93,14 @@ I progetti ReefTech si incastrano tra loro: le integrazioni portano la tua attre
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><a href="https://github.com/Elwinmage/reef-colorimeter"><b>reef-colorimeter</b></a></td>
-    <td>Una camera stampata in 3D e una fotocamera ESP32-S3 che leggono al posto dell'occhio i test colorimetrici dell'acqua (nitrato, nitrito, iodio…), da sole o da Home Assistant. Valori registrati in ha-reeftank-component, con la loro tendenza e la dose che una ReefDose o una Reefdoser EVO in dosaggio assistito ne ricava, applicata dopo il vostro sì.</td>
-    <td>ha-reeftank-component, e ha-reefbeat-component o ha-aquamedic-component per il dosaggio assistito</td>
+    <td>🚧 <b>In fase di sviluppo.</b> Una camera stampata in 3D e una fotocamera ESP32-S3 che leggono al posto dell'occhio i test colorimetrici dell'acqua (nitrato, nitrito, iodio…), da sole o da Home Assistant. Valori registrati in ha-reeftank-component, con la loro tendenza e la dose che una ReefDose, una Reefdoser EVO o una pompa Chihiros in dosaggio assistito ne ricava, applicata dopo il vostro sì.</td>
+    <td>ha-reeftank-component, e ha-reefbeat-component o ha-aquamedic-component per il dosaggio assistito (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>In fase di sviluppo.</b> Uno scrubber di CO₂ a ricircolo (calce sodata) stampato in 3D: l'aria del bicchiere dello schiumatoio ripassa nella calce sodata invece di uscire nella stanza. Con la sua trappola per l'acqua e il monitoraggio in Home Assistant: consumo della calce sodata visto da una fotocamera, flusso d'aria e livello della trappola, la sua scheda Lovelace e un blueprint per i tre avvisi.</td>
+    <td>da solo: scheda Lovelace e blueprint sono inclusi</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>
@@ -125,7 +131,7 @@ Sono tutti documentati insieme sulla [pagina del progetto ReefTech](https://elwi
 - **Alimentazione**: alimentatori, scorciatoie Red Sea o un servizio registrano ogni alimentazione; i pesci accorrono al punto di alimentazione
 - **Inventario**: numero di pesci e coralli come sensori, con la loro cronologia
 - **Marino, d'acqua dolce o salmastra**: scegliete l'acqua della vasca, l'editor propone solo le specie che ci vivono
-- **Test dell'acqua**: KH, Ca, Mg, NO3, PO4… inseriti dalla scheda o con un servizio, conservati per parametro come sensori con la loro cronologia
+- **Test dell'acqua**: KH, Ca, Mg, NO3, PO4… inseriti dalla scheda, con un servizio o da [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), che legge la provetta al posto dell'occhio, conservati per parametro come sensori con la loro cronologia
 - **Nella vostra casa**: con [House View](https://github.com/Elwinmage/ha-house-view-component), l'acquario si mostra dal vivo al suo posto nella vista 3D della vostra abitazione
 
 ## Installazione
@@ -149,6 +155,14 @@ La scheda acquario arriva con [ha-reef-card](https://github.com/Elwinmage/ha-ree
 3. **Viste**: caricate una foto della vasca, contornate l'acqua, tracciate la linea della sabbia e le rocce.
 4. **Dispositivi** e **Luce e corrente**: posate dispositivi ed entità sull'immagine, posizionate le lampade.
 5. **Fauna**: aggiungete pesci e coralli, poi salvate.
+
+Dalla foto alla vasca viva, circa due minuti ciascuno: contornare l'acqua e le rocce, aggiungere fauna e dispositivi, seguire le lampade, poi la vasca in House View. Una vasca d'acqua dolce:
+
+<img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/doc/img/demo/aquarium-freshwater.webp" width="800" alt="Una vasca d'acqua dolce creata da una foto"/>
+
+… e una vasca di barriera da 2000 L:
+
+<img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/doc/img/demo/aquarium-reef.webp" width="800" alt="Una vasca di barriera da 2000 L creata da una foto"/>
 
 La configurazione della scheda contiene solo l'id dell'acquario; tutto il resto è conservato dall'integrazione:
 
@@ -235,7 +249,7 @@ Ogni acquario è un dispositivo con:
 | `binary_sensor.<aquarium>_*` | I sei allarmi qui sopra |
 | `switch.<aquarium>_pause_monitoring` | Sospende l'analisi |
 | `sensor.<aquarium>_water_volume` | Volume d'acqua netto (L), letto dalla regolazione del dosaggio ReefDose dell'integrazione redsea |
-| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no3`, `_po4`, `_salinity` | Ultimo test dell'acqua del parametro (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, salinità), con data e risultati recenti negli attributi; letto dalla regolazione del dosaggio ReefDose dell'integrazione redsea |
+| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no2`, `_no3`, `_po4`, `_nh3`, `_nh4`, `_o2`, `_salinity` | Ultimo test dell'acqua del parametro (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, salinità), con data e risultati recenti negli attributi; letto dalla regolazione del dosaggio ReefDose dell'integrazione redsea |
 
 E il dispositivo *ReefTank catalog*:
 

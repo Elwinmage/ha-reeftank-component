@@ -29,6 +29,9 @@ CARD = f"https://github.com/{OWNER}/ha-reef-card"
 CATALOG = f"https://github.com/{OWNER}/reeftank-catalog"
 SITE = "https://elwinmage.github.io/reeftank/"
 HOUSE = f"https://github.com/{OWNER}/ha-house-view-component"
+COLORIMETER = f"https://github.com/{OWNER}/reef-colorimeter"
+#: Animated demos of the aquarium card, kept once, with its documentation
+DEMOS = f"https://raw.githubusercontent.com/{OWNER}/ha-reef-card/main/doc/img/demo"
 TECH = "doc/en/technical.md"
 PREVIEW = "doc/img/preview.webp"
 #: Demo video of the aquarium card
@@ -168,7 +171,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Feeding**: feeders, Red Sea shortcuts or a service record each feeding; the fish rush to the feeding point",
         "f8": "**Inventory**: fish and coral counts as sensors, with their history",
         "f9": "**Marine, freshwater or brackish**: choose the water of the tank, the editor only offers the species living in it",
-        "f10": "**Water tests**: KH, Ca, Mg, NO3, PO4… entered from the card or by a service, kept per parameter as sensors with their history",
+        "f10": "**Water tests**: KH, Ca, Mg, NO3, PO4… entered from the card, by a service or by [reef-colorimeter]({colorimeter}), which reads the vial in place of the eye, kept per parameter as sensors with their history",
         "f11": "**In your house**: with [House View]({house}), the aquarium shows live on its tank in the 3D view of your home",
         "install_title": "Installation",
         "install_direct_title": "Direct installation",
@@ -237,7 +240,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Last feeding, with its kind (feeder, shortcut, manual) and source",
         "e_today": "Feedings since midnight",
         "e_volume": "Net water volume (L), read by the ReefDose dose regulation of the redsea integration",
-        "e_tests": "Last water test of the parameter (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, salinity), its date and recent results in the attributes; read by the ReefDose dose regulation of the redsea integration",
+        "e_tests": "Last water test of the parameter (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, salinity), its date and recent results in the attributes; read by the ReefDose dose regulation of the redsea integration",
         "entities_catalog": "And the *ReefTank catalog* device:",
         "e_update": "Installed and latest catalog release",
         "e_button": "Checks for a new release right away",
@@ -298,7 +301,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Nourrissage** : nourrisseurs, raccourcis Red Sea ou un service enregistrent chaque nourrissage ; les poissons se ruent vers le point de nourrissage",
         "f8": "**Inventaire** : nombre de poissons et de coraux en capteurs, avec leur historique",
         "f9": "**Eau de mer, douce ou saumâtre** : choisissez l'eau du bac, l'éditeur ne propose que les espèces qui y vivent",
-        "f10": "**Tests d'eau** : KH, Ca, Mg, NO3, PO4… saisis depuis la carte ou par un service, gardés par paramètre en capteurs avec leur historique",
+        "f10": "**Tests d'eau** : KH, Ca, Mg, NO3, PO4… saisis depuis la carte, par un service ou par [reef-colorimeter]({colorimeter}), qui lit la fiole à la place de l'œil, gardés par paramètre en capteurs avec leur historique",
         "f11": "**Dans votre maison** : avec [House View]({house}), l'aquarium s'affiche en direct sur son bac dans la vue 3D de votre logement",
         "install_title": "Installation",
         "install_direct_title": "Installation directe",
@@ -367,7 +370,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Dernier nourrissage, avec son type (nourrisseur, raccourci, manuel) et sa source",
         "e_today": "Nourrissages depuis minuit",
         "e_volume": "Volume d'eau net (L), lu par la régulation du dosage ReefDose de l'intégration redsea",
-        "e_tests": "Dernier test d'eau du paramètre (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, salinité), sa date et les résultats récents dans les attributs ; lu par la régulation du dosage ReefDose de l'intégration redsea",
+        "e_tests": "Dernier test d'eau du paramètre (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, salinité), sa date et les résultats récents dans les attributs ; lu par la régulation du dosage ReefDose de l'intégration redsea",
         "entities_catalog": "Et l'appareil *ReefTank catalog* :",
         "e_update": "Version du catalogue installée et dernière publiée",
         "e_button": "Vérifie tout de suite si une nouvelle version existe",
@@ -428,7 +431,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Fütterung**: Futterautomaten, Red-Sea-Kurzbefehle oder ein Dienst protokollieren jede Fütterung; die Fische eilen zur Futterstelle",
         "f8": "**Bestand**: Anzahl der Fische und Korallen als Sensoren, mit Verlauf",
         "f9": "**Meer-, Süß- oder Brackwasser**: Wählen Sie das Wasser des Beckens, der Editor bietet nur die Arten an, die darin leben",
-        "f10": "**Wassertests**: KH, Ca, Mg, NO3, PO4… über die Karte oder einen Dienst erfasst, pro Parameter als Sensoren mit Verlauf aufbewahrt",
+        "f10": "**Wassertests**: KH, Ca, Mg, NO3, PO4… über die Karte, einen Dienst oder [reef-colorimeter]({colorimeter}) erfasst, das die Küvette anstelle des Auges abliest, pro Parameter als Sensoren mit Verlauf aufbewahrt",
         "f11": "**In Ihrem Haus**: Mit [House View]({house}) erscheint das Aquarium live an seinem Platz in der 3D-Ansicht Ihres Zuhauses",
         "install_title": "Installation",
         "install_direct_title": "Direkte Installation",
@@ -497,7 +500,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Letzte Fütterung, mit Art (Futterautomat, Kurzbefehl, manuell) und Quelle",
         "e_today": "Fütterungen seit Mitternacht",
         "e_volume": "Netto-Wasservolumen (L), von der ReefDose-Dosierregelung der redsea-Integration gelesen",
-        "e_tests": "Letzter Wassertest des Parameters (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, Salinität), Datum und jüngste Ergebnisse in den Attributen; von der ReefDose-Dosierregelung der redsea-Integration gelesen",
+        "e_tests": "Letzter Wassertest des Parameters (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, Salinität), Datum und jüngste Ergebnisse in den Attributen; von der ReefDose-Dosierregelung der redsea-Integration gelesen",
         "entities_catalog": "Und das Gerät *ReefTank catalog*:",
         "e_update": "Installierte und neueste Katalogversion",
         "e_button": "Prüft sofort, ob eine neue Version vorliegt",
@@ -558,7 +561,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Alimentación**: comederos, atajos Red Sea o un servicio registran cada alimentación; los peces acuden al punto de alimentación",
         "f8": "**Inventario**: número de peces y corales como sensores, con su historial",
         "f9": "**Marino, de agua dulce o salobre**: elija el agua del acuario, el editor solo ofrece las especies que viven en ella",
-        "f10": "**Pruebas de agua**: KH, Ca, Mg, NO3, PO4… introducidas desde la tarjeta o con un servicio, guardadas por parámetro como sensores con su historial",
+        "f10": "**Pruebas de agua**: KH, Ca, Mg, NO3, PO4… introducidas desde la tarjeta, con un servicio o con [reef-colorimeter]({colorimeter}), que lee el vial en lugar del ojo, guardadas por parámetro como sensores con su historial",
         "f11": "**En su casa**: con [House View]({house}), el acuario se muestra en directo en su sitio en la vista 3D de su vivienda",
         "install_title": "Instalación",
         "install_direct_title": "Instalación directa",
@@ -627,7 +630,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Última alimentación, con su tipo (comedero, atajo, manual) y su fuente",
         "e_today": "Alimentaciones desde medianoche",
         "e_volume": "Volumen de agua neto (L), leído por la regulación de dosificación ReefDose de la integración redsea",
-        "e_tests": "Última prueba de agua del parámetro (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, salinidad), su fecha y los resultados recientes en los atributos; leído por la regulación de dosificación ReefDose de la integración redsea",
+        "e_tests": "Última prueba de agua del parámetro (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, salinidad), su fecha y los resultados recientes en los atributos; leído por la regulación de dosificación ReefDose de la integración redsea",
         "entities_catalog": "Y el dispositivo *ReefTank catalog*:",
         "e_update": "Versión del catálogo instalada y última publicada",
         "e_button": "Comprueba al momento si hay una versión nueva",
@@ -688,7 +691,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Alimentazione**: alimentatori, scorciatoie Red Sea o un servizio registrano ogni alimentazione; i pesci accorrono al punto di alimentazione",
         "f8": "**Inventario**: numero di pesci e coralli come sensori, con la loro cronologia",
         "f9": "**Marino, d'acqua dolce o salmastra**: scegliete l'acqua della vasca, l'editor propone solo le specie che ci vivono",
-        "f10": "**Test dell'acqua**: KH, Ca, Mg, NO3, PO4… inseriti dalla scheda o con un servizio, conservati per parametro come sensori con la loro cronologia",
+        "f10": "**Test dell'acqua**: KH, Ca, Mg, NO3, PO4… inseriti dalla scheda, con un servizio o da [reef-colorimeter]({colorimeter}), che legge la provetta al posto dell'occhio, conservati per parametro come sensori con la loro cronologia",
         "f11": "**Nella vostra casa**: con [House View]({house}), l'acquario si mostra dal vivo al suo posto nella vista 3D della vostra abitazione",
         "install_title": "Installazione",
         "install_direct_title": "Installazione diretta",
@@ -757,7 +760,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Ultima alimentazione, con tipo (alimentatore, scorciatoia, manuale) e fonte",
         "e_today": "Alimentazioni dalla mezzanotte",
         "e_volume": "Volume d'acqua netto (L), letto dalla regolazione del dosaggio ReefDose dell'integrazione redsea",
-        "e_tests": "Ultimo test dell'acqua del parametro (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, salinità), con data e risultati recenti negli attributi; letto dalla regolazione del dosaggio ReefDose dell'integrazione redsea",
+        "e_tests": "Ultimo test dell'acqua del parametro (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, salinità), con data e risultati recenti negli attributi; letto dalla regolazione del dosaggio ReefDose dell'integrazione redsea",
         "entities_catalog": "E il dispositivo *ReefTank catalog*:",
         "e_update": "Versione del catalogo installata e ultima pubblicata",
         "e_button": "Controlla subito se c'è una nuova versione",
@@ -818,7 +821,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Voederen**: voederautomaten, Red Sea-snelkoppelingen of een dienst leggen elke voedering vast; de vissen haasten zich naar het voederpunt",
         "f8": "**Inventaris**: aantal vissen en koralen als sensoren, met hun geschiedenis",
         "f9": "**Zee-, zoet- of brakwater**: kies het water van uw bak, de editor biedt alleen de soorten aan die erin leven",
-        "f10": "**Watertests**: KH, Ca, Mg, NO3, PO4… ingevoerd via de kaart of een dienst, per parameter bewaard als sensoren met hun geschiedenis",
+        "f10": "**Watertests**: KH, Ca, Mg, NO3, PO4… ingevoerd via de kaart, een dienst of [reef-colorimeter]({colorimeter}), die het flesje in plaats van het oog afleest, per parameter bewaard als sensoren met hun geschiedenis",
         "f11": "**In uw huis**: met [House View]({house}) verschijnt het aquarium live op zijn plek in de 3D-weergave van uw woning",
         "install_title": "Installatie",
         "install_direct_title": "Directe installatie",
@@ -887,7 +890,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Laatste voedering, met soort (automaat, snelkoppeling, handmatig) en bron",
         "e_today": "Voederingen sinds middernacht",
         "e_volume": "Netto watervolume (L), gelezen door de ReefDose-doseerregeling van de redsea-integratie",
-        "e_tests": "Laatste watertest van de parameter (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, saliniteit), met datum en recente resultaten in de attributen; gelezen door de ReefDose-doseerregeling van de redsea-integratie",
+        "e_tests": "Laatste watertest van de parameter (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, saliniteit), met datum en recente resultaten in de attributen; gelezen door de ReefDose-doseerregeling van de redsea-integratie",
         "entities_catalog": "En het apparaat *ReefTank catalog*:",
         "e_update": "Geïnstalleerde en nieuwste catalogusversie",
         "e_button": "Controleert meteen of er een nieuwe versie is",
@@ -948,7 +951,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Karmienie**: karmniki, skróty Red Sea lub usługa rejestrują każde karmienie; ryby płyną do punktu karmienia",
         "f8": "**Inwentarz**: liczba ryb i koralowców jako sensory, z historią",
         "f9": "**Morskie, słodkowodne lub słonawe**: wybierz wodę zbiornika, edytor proponuje tylko gatunki, które w niej żyją",
-        "f10": "**Testy wody**: KH, Ca, Mg, NO3, PO4… wprowadzane z karty lub przez usługę, przechowywane dla każdego parametru jako sensory z historią",
+        "f10": "**Testy wody**: KH, Ca, Mg, NO3, PO4… wprowadzane z karty, przez usługę lub przez [reef-colorimeter]({colorimeter}), który odczytuje fiolkę zamiast oka, przechowywane dla każdego parametru jako sensory z historią",
         "f11": "**W Twoim domu**: z [House View]({house}) akwarium pokazuje się na żywo na swoim miejscu w widoku 3D Twojego domu",
         "install_title": "Instalacja",
         "install_direct_title": "Instalacja bezpośrednia",
@@ -1017,7 +1020,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Ostatnie karmienie, z rodzajem (karmnik, skrót, ręczne) i źródłem",
         "e_today": "Karmienia od północy",
         "e_volume": "Objętość wody netto (L), odczytywana przez regulację dozowania ReefDose integracji redsea",
-        "e_tests": "Ostatni test wody danego parametru (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, zasolenie), jego data i ostatnie wyniki w atrybutach; odczytywany przez regulację dozowania ReefDose integracji redsea",
+        "e_tests": "Ostatni test wody danego parametru (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, zasolenie), jego data i ostatnie wyniki w atrybutach; odczytywany przez regulację dozowania ReefDose integracji redsea",
         "entities_catalog": "Oraz urządzenie *ReefTank catalog*:",
         "e_update": "Zainstalowana i najnowsza wersja katalogu",
         "e_button": "Od razu sprawdza, czy jest nowa wersja",
@@ -1078,7 +1081,7 @@ T: dict[str, dict[str, str]] = {
         "f7": "**Alimentação**: alimentadores, atalhos Red Sea ou um serviço registam cada alimentação; os peixes correm para o ponto de alimentação",
         "f8": "**Inventário**: número de peixes e corais como sensores, com o seu histórico",
         "f9": "**Marinho, de água doce ou salobra**: escolha a água do aquário, o editor só propõe as espécies que nela vivem",
-        "f10": "**Testes de água**: KH, Ca, Mg, NO3, PO4… introduzidos a partir do cartão ou por um serviço, guardados por parâmetro como sensores com o seu histórico",
+        "f10": "**Testes de água**: KH, Ca, Mg, NO3, PO4… introduzidos a partir do cartão, por um serviço ou pelo [reef-colorimeter]({colorimeter}), que lê o frasco no lugar do olho, guardados por parâmetro como sensores com o seu histórico",
         "f11": "**Na sua casa**: com o [House View]({house}), o aquário aparece em direto no seu lugar na vista 3D da sua habitação",
         "install_title": "Instalação",
         "install_direct_title": "Instalação direta",
@@ -1147,7 +1150,7 @@ T: dict[str, dict[str, str]] = {
         "e_feeding": "Última alimentação, com o tipo (alimentador, atalho, manual) e a fonte",
         "e_today": "Alimentações desde a meia-noite",
         "e_volume": "Volume de água líquido (L), lido pela regulação da dosagem ReefDose da integração redsea",
-        "e_tests": "Último teste de água do parâmetro (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, salinidade), a sua data e os resultados recentes nos atributos; lido pela regulação da dosagem ReefDose da integração redsea",
+        "e_tests": "Último teste de água do parâmetro (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, salinidade), a sua data e os resultados recentes nos atributos; lido pela regulação da dosagem ReefDose da integração redsea",
         "entities_catalog": "E o dispositivo *ReefTank catalog*:",
         "e_update": "Versão do catálogo instalada e mais recente",
         "e_button": "Verifica de imediato se há uma versão nova",
@@ -1297,6 +1300,59 @@ HOUSE_UI: dict[str, tuple[str, str]] = {
     "pt": ("Zonas tocáveis", "Adicionar um aquário"),
 }
 
+# From the photo to the living tank, shown after the first steps: the
+# introduction, the words between the two demos, and their alternative texts.
+SETUP_DEMOS: dict[str, tuple[str, str, str, str]] = {
+    "en": (
+        "From the photo to the living tank, each in about two minutes: outlining the water and the rocks, adding livestock and devices, following the lamps, then the tank in House View. A freshwater tank:",
+        "… and a 2000 L reef:",
+        "A freshwater tank set up from a photo",
+        "A 2000 L reef tank set up from a photo",
+    ),
+    "fr": (
+        "De la photo au bac vivant, en deux minutes environ chacune : détourer l'eau et les roches, ajouter la population et les appareils, suivre les lampes, puis le bac dans House View. Un bac d'eau douce :",
+        "… et un récifal de 2000 L :",
+        "Un bac d'eau douce créé à partir d'une photo",
+        "Un récifal de 2000 L créé à partir d'une photo",
+    ),
+    "de": (
+        "Vom Foto zum lebendigen Becken, jeweils in etwa zwei Minuten: Wasser und Steine umranden, Besatz und Geräte hinzufügen, den Lampen folgen, dann das Becken in House View. Ein Süßwasserbecken:",
+        "… und ein Riffbecken mit 2000 L:",
+        "Ein Süßwasserbecken, aus einem Foto erstellt",
+        "Ein Riffbecken mit 2000 L, aus einem Foto erstellt",
+    ),
+    "es": (
+        "De la foto al acuario vivo, unos dos minutos cada uno: contornear el agua y las rocas, añadir la fauna y los dispositivos, seguir las lámparas y, por último, el acuario en House View. Un acuario de agua dulce:",
+        "… y un arrecife de 2000 L:",
+        "Un acuario de agua dulce creado a partir de una foto",
+        "Un arrecife de 2000 L creado a partir de una foto",
+    ),
+    "it": (
+        "Dalla foto alla vasca viva, circa due minuti ciascuno: contornare l'acqua e le rocce, aggiungere fauna e dispositivi, seguire le lampade, poi la vasca in House View. Una vasca d'acqua dolce:",
+        "… e una vasca di barriera da 2000 L:",
+        "Una vasca d'acqua dolce creata da una foto",
+        "Una vasca di barriera da 2000 L creata da una foto",
+    ),
+    "nl": (
+        "Van de foto naar de levende bak, elk in ongeveer twee minuten: het water en de rotsen omlijnen, bewoners en apparaten toevoegen, de lampen volgen, en daarna de bak in House View. Een zoetwaterbak:",
+        "… en een rif van 2000 L:",
+        "Een zoetwaterbak gemaakt van een foto",
+        "Een rif van 2000 L gemaakt van een foto",
+    ),
+    "pl": (
+        "Od zdjęcia do żywego akwarium, każde w około dwie minuty: obrysowanie wody i skał, dodanie obsady i urządzeń, światło podążające za lampami, a na koniec akwarium w House View. Akwarium słodkowodne:",
+        "… oraz rafa o pojemności 2000 L:",
+        "Akwarium słodkowodne utworzone ze zdjęcia",
+        "Akwarium rafowe 2000 L utworzone ze zdjęcia",
+    ),
+    "pt": (
+        "Da foto ao aquário vivo, cerca de dois minutos cada: contornar a água e as rochas, adicionar a fauna e os dispositivos, seguir as lâmpadas e, por fim, o aquário no House View. Um aquário de água doce:",
+        "… e um recife de 2000 L:",
+        "Um aquário de água doce criado a partir de uma foto",
+        "Um recife de 2000 L criado a partir de uma foto",
+    ),
+}
+
 ECOSYSTEM_START = "<!-- ecosystem:start -->"
 ECOSYSTEM_END = "<!-- ecosystem:end -->"
 
@@ -1321,7 +1377,11 @@ class _Keep(dict[str, str]):
 
 def fill(text: str) -> str:
     """Resolve the links shared by every language."""
-    return text.format_map(_Keep(catalog=CATALOG, card=CARD, repo=REPO, house=HOUSE))
+    return text.format_map(
+        _Keep(
+            catalog=CATALOG, card=CARD, repo=REPO, house=HOUSE, colorimeter=COLORIMETER
+        )
+    )
 
 
 # ElwinTech, the site ReefTech is the aquarium side of. Every ReefTech README says
@@ -1347,6 +1407,18 @@ def elwintech_line(code: str) -> str:
     url = f"{ELWINTECH}/" if code == "fr" else f"{ELWINTECH}/{code}/"
     logo = f'<a href="{url}"><img src="{ELWINTECH_LOGO}" height="24" align="absmiddle" alt="ElwinTech" /></a>'
     return f"{logo} {ELWINTECH_LINES[code].format(url=url)}"
+
+
+def setup_demos(code: str) -> str:
+    """The two animated demos: a freshwater tank, then a reef."""
+    intro, between, fresh, reef = SETUP_DEMOS[code]
+    return f"""{intro}
+
+<img src="{DEMOS}/aquarium-freshwater.webp" width="800" alt="{fresh}"/>
+
+{between}
+
+<img src="{DEMOS}/aquarium-reef.webp" width="800" alt="{reef}"/>"""
 
 
 def render(code: str) -> str:
@@ -1440,6 +1512,8 @@ def render(code: str) -> str:
 
 {start}
 
+{setup_demos(code)}
+
 {t["start_note"]}
 
 {CARD_YAML}
@@ -1497,7 +1571,7 @@ def render(code: str) -> str:
 | `binary_sensor.<aquarium>_*` | {t["e_alarms"]} |
 | `switch.<aquarium>_pause_monitoring` | {t["e_pause"]} |
 | `sensor.<aquarium>_water_volume` | {t["e_volume"]} |
-| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no3`, `_po4`, `_salinity` | {t["e_tests"]} |
+| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no2`, `_no3`, `_po4`, `_nh3`, `_nh4`, `_o2`, `_salinity` | {t["e_tests"]} |
 
 {t["entities_catalog"]}
 

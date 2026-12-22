@@ -93,8 +93,14 @@ De ReefTech-projecten grijpen in elkaar: de integraties brengen uw apparatuur in
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><a href="https://github.com/Elwinmage/reef-colorimeter"><b>reef-colorimeter</b></a></td>
-    <td>Een 3D-geprinte kamer en een ESP32-S3-camera die colorimetrische watertests (nitraat, nitriet, jodium…) lezen in plaats van het oog, zelfstandig of vanuit Home Assistant. Waarden vastgelegd in ha-reeftank-component, met hun trend en de dosis die een ReefDose of Reefdoser EVO in geassisteerd doseren ervan voorstelt, toegepast na uw ja.</td>
-    <td>ha-reeftank-component, en ha-reefbeat-component of ha-aquamedic-component voor geassisteerd doseren</td>
+    <td>🚧 <b>In ontwikkeling.</b> Een 3D-geprinte kamer en een ESP32-S3-camera die colorimetrische watertests (nitraat, nitriet, jodium…) lezen in plaats van het oog, zelfstandig of vanuit Home Assistant. Waarden vastgelegd in ha-reeftank-component, met hun trend en de dosis die een ReefDose, Reefdoser EVO of Chihiros-pomp in geassisteerd doseren ervan voorstelt, toegepast na uw ja.</td>
+    <td>ha-reeftank-component, en ha-reefbeat-component of ha-aquamedic-component voor geassisteerd doseren (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>In ontwikkeling.</b> Een 3D-geprinte CO₂-scrubber met recirculatie (natronkalk): de lucht uit de beker van de afschuimer gaat weer door de natronkalk in plaats van de kamer in. Met een waterafscheider en opvolging in Home Assistant: verbruik van de natronkalk gezien door een camera, luchtstroom en niveau van de afscheider, een eigen Lovelace-kaart en een blueprint voor de drie meldingen.</td>
+    <td>zelfstandig: de Lovelace-kaart en de blueprint zitten erbij</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>
@@ -125,7 +131,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
 - **Voederen**: voederautomaten, Red Sea-snelkoppelingen of een dienst leggen elke voedering vast; de vissen haasten zich naar het voederpunt
 - **Inventaris**: aantal vissen en koralen als sensoren, met hun geschiedenis
 - **Zee-, zoet- of brakwater**: kies het water van uw bak, de editor biedt alleen de soorten aan die erin leven
-- **Watertests**: KH, Ca, Mg, NO3, PO4… ingevoerd via de kaart of een dienst, per parameter bewaard als sensoren met hun geschiedenis
+- **Watertests**: KH, Ca, Mg, NO3, PO4… ingevoerd via de kaart, een dienst of [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), die het flesje in plaats van het oog afleest, per parameter bewaard als sensoren met hun geschiedenis
 - **In uw huis**: met [House View](https://github.com/Elwinmage/ha-house-view-component) verschijnt het aquarium live op zijn plek in de 3D-weergave van uw woning
 
 ## Installatie
@@ -149,6 +155,14 @@ De aquariumkaart zelf komt met [ha-reef-card](https://github.com/Elwinmage/ha-re
 3. **Views**: upload een foto van uw bak, omlijn het water, trek de zandlijn en de stenen over.
 4. **Devices** en **Light & flow**: zet uw apparaten en entiteiten op de afbeelding, plaats uw lampen.
 5. **Livestock**: voeg uw vissen en koralen toe en sla op.
+
+Van de foto naar de levende bak, elk in ongeveer twee minuten: het water en de rotsen omlijnen, bewoners en apparaten toevoegen, de lampen volgen, en daarna de bak in House View. Een zoetwaterbak:
+
+<img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/doc/img/demo/aquarium-freshwater.webp" width="800" alt="Een zoetwaterbak gemaakt van een foto"/>
+
+… en een rif van 2000 L:
+
+<img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/doc/img/demo/aquarium-reef.webp" width="800" alt="Een rif van 2000 L gemaakt van een foto"/>
 
 De kaartconfiguratie bevat alleen het id van het aquarium; al de rest bewaart de integratie:
 
@@ -235,7 +249,7 @@ Elk aquarium is een apparaat met:
 | `binary_sensor.<aquarium>_*` | De zes alarmen hierboven |
 | `switch.<aquarium>_pause_monitoring` | Stopt de analyse tijdelijk |
 | `sensor.<aquarium>_water_volume` | Netto watervolume (L), gelezen door de ReefDose-doseerregeling van de redsea-integratie |
-| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no3`, `_po4`, `_salinity` | Laatste watertest van de parameter (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, saliniteit), met datum en recente resultaten in de attributen; gelezen door de ReefDose-doseerregeling van de redsea-integratie |
+| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no2`, `_no3`, `_po4`, `_nh3`, `_nh4`, `_o2`, `_salinity` | Laatste watertest van de parameter (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, saliniteit), met datum en recente resultaten in de attributen; gelezen door de ReefDose-doseerregeling van de redsea-integratie |
 
 En het apparaat *ReefTank catalog*:
 

@@ -93,8 +93,14 @@ The ReefTech projects fit together: the integrations bring your equipment into H
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><a href="https://github.com/Elwinmage/reef-colorimeter"><b>reef-colorimeter</b></a></td>
-    <td>A 3D-printed chamber and an ESP32-S3 camera that read colorimetric water tests (nitrate, nitrite, iodine...) in place of the eye, on its own or from Home Assistant. Values recorded in ha-reeftank-component, with their trend and the dose a ReefDose or Reefdoser EVO in assisted dosing proposes from them, applied after your yes.</td>
-    <td>ha-reeftank-component, and ha-reefbeat-component or ha-aquamedic-component for assisted dosing</td>
+    <td>🚧 <b>In development.</b> A 3D-printed chamber and an ESP32-S3 camera that read colorimetric water tests (nitrate, nitrite, iodine...) in place of the eye, on its own or from Home Assistant. Values recorded in ha-reeftank-component, with their trend and the dose a ReefDose, Reefdoser EVO or Chihiros pump in assisted dosing proposes from them, applied after your yes.</td>
+    <td>ha-reeftank-component, and ha-reefbeat-component or ha-aquamedic-component for assisted dosing (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>In development.</b> A 3D-printed recirculating CO₂ scrubber (soda lime): the air of the skimmer cup goes back through the soda lime instead of being released in the room. With its water trap and its monitoring in Home Assistant: soda lime usage seen by a camera, air flow and trap level, its own Lovelace card and a blueprint for the three alerts.</td>
+    <td>on its own: its Lovelace card and its blueprint come with it</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>
@@ -125,7 +131,7 @@ All of them are documented together on the [ReefTech project page](https://elwin
 - **Feeding**: feeders, Red Sea shortcuts or a service record each feeding; the fish rush to the feeding point
 - **Inventory**: fish and coral counts as sensors, with their history
 - **Marine, freshwater or brackish**: choose the water of the tank, the editor only offers the species living in it
-- **Water tests**: KH, Ca, Mg, NO3, PO4… entered from the card or by a service, kept per parameter as sensors with their history
+- **Water tests**: KH, Ca, Mg, NO3, PO4… entered from the card, by a service or by [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), which reads the vial in place of the eye, kept per parameter as sensors with their history
 - **In your house**: with [House View](https://github.com/Elwinmage/ha-house-view-component), the aquarium shows live on its tank in the 3D view of your home
 
 ## Installation
@@ -149,6 +155,14 @@ The aquarium card itself comes with [ha-reef-card](https://github.com/Elwinmage/
 3. **Views**: upload a photo of your tank, outline the water, trace the sand line and the rocks.
 4. **Devices** and **Light & flow**: drop your devices and entities on the picture, place your lamps.
 5. **Livestock**: add your fish and corals, then save.
+
+From the photo to the living tank, each in about two minutes: outlining the water and the rocks, adding livestock and devices, following the lamps, then the tank in House View. A freshwater tank:
+
+<img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/doc/img/demo/aquarium-freshwater.webp" width="800" alt="A freshwater tank set up from a photo"/>
+
+… and a 2000 L reef:
+
+<img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/doc/img/demo/aquarium-reef.webp" width="800" alt="A 2000 L reef tank set up from a photo"/>
 
 The card configuration only holds the aquarium id; everything else is stored by the integration:
 
@@ -235,7 +249,7 @@ Each aquarium is a device with:
 | `binary_sensor.<aquarium>_*` | The six alarms above |
 | `switch.<aquarium>_pause_monitoring` | Suspends the analysis |
 | `sensor.<aquarium>_water_volume` | Net water volume (L), read by the ReefDose dose regulation of the redsea integration |
-| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no3`, `_po4`, `_salinity` | Last water test of the parameter (KH, Ca, Mg, K, Sr, I, Fe, NO3, PO4, salinity), its date and recent results in the attributes; read by the ReefDose dose regulation of the redsea integration |
+| `sensor.<aquarium>_kh`, `_ca`, `_mg`, `_k`, `_sr`, `_i`, `_fe`, `_no2`, `_no3`, `_po4`, `_nh3`, `_nh4`, `_o2`, `_salinity` | Last water test of the parameter (KH, Ca, Mg, K, Sr, I, Fe, NO2, NO3, PO4, NH3, NH4, O2, salinity), its date and recent results in the attributes; read by the ReefDose dose regulation of the redsea integration |
 
 And the *ReefTank catalog* device:
 
