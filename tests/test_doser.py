@@ -185,6 +185,7 @@ def _platform(key: str) -> str:
         "regulation_correction_days",
         "regulation_measurement",
         "regulation_reagent",
+        "regulation_reagent_left",
     ):
         return "number"
     if key in (
@@ -583,6 +584,11 @@ async def test_test_kit_and_reagent(hass: HomeAssistant) -> None:
     )
     entry = hass.config_entries.async_entries(DOMAIN)[0]
     assert entry.runtime_data.monitoring.last_test("a1b2", "kh") is not None
+    # What is left in the 1 mL syringe gives the reagent used
+    left = reeftank_entity(hass, device_id, 1, "regulation_reagent_left")
+    await call(hass, "number", "set_value", left, value=0.35)
+    assert state_of(hass, left).state == "0.35"
+    assert state_of(hass, reagent).state == "0.65"
     # A setting out of bounds is refused
     with pytest.raises(HomeAssistantError):
         await call(hass, "number", "set_value", reagent, value=99.9)

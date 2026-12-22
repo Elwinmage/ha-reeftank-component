@@ -167,6 +167,9 @@
       "regulation_reagent": {
         "name": "Zużyty odczynnik kanału {head}"
       },
+      "regulation_reagent_left": {
+        "name": "Pozostało w strzykawce 1 mL kanału {head}"
+      },
       "regulation_tank_volume": {
         "name": "Objętość wody w zbiorniku kanału {head}"
       },

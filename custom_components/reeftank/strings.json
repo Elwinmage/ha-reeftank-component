@@ -167,6 +167,9 @@
       "regulation_reagent": {
         "name": "Channel {head} reagent used"
       },
+      "regulation_reagent_left": {
+        "name": "Channel {head} left in the 1 mL syringe"
+      },
       "regulation_tank_volume": {
         "name": "Channel {head} tank water volume"
       },

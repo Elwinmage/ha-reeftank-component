@@ -167,6 +167,9 @@
       "regulation_reagent": {
         "name": "Réactif utilisé canal {head}"
       },
+      "regulation_reagent_left": {
+        "name": "Reste dans la seringue de 1 mL canal {head}"
+      },
       "regulation_tank_volume": {
         "name": "Volume d'eau du bac canal {head}"
       },

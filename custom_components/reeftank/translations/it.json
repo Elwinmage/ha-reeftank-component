@@ -167,6 +167,9 @@
       "regulation_reagent": {
         "name": "Reagente utilizzato canale {head}"
       },
+      "regulation_reagent_left": {
+        "name": "Residuo nella siringa da 1 mL canale {head}"
+      },
       "regulation_tank_volume": {
         "name": "Volume d'acqua della vasca canale {head}"
       },

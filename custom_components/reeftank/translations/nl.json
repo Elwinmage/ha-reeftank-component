@@ -167,6 +167,9 @@
       "regulation_reagent": {
         "name": "Kanaal {head} verbruikt reagens"
       },
+      "regulation_reagent_left": {
+        "name": "Kanaal {head} rest in de spuit van 1 mL"
+      },
       "regulation_tank_volume": {
         "name": "Kanaal {head} watervolume van de bak"
       },

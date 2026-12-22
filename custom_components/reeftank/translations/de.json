@@ -167,6 +167,9 @@
       "regulation_reagent": {
         "name": "Kanal {head} Verbrauchtes Reagenz"
       },
+      "regulation_reagent_left": {
+        "name": "Kanal {head} Rest in der 1-mL-Spritze"
+      },
       "regulation_tank_volume": {
         "name": "Kanal {head} Wasservolumen des Beckens"
       },

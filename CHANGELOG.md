@@ -1,5 +1,8 @@
 # Unreleased
 
+- Assisted dosing of the Chihiros pumps: new number `regulation_reagent_left`
+  (**Left in the 1 mL syringe**) next to the reagent used. Type what is left in
+  the syringe after the titration; both numbers follow each other.
 - Seneye monitors (ha-reef-card #136): new chemistries `nh3` (free
   ammonia, ppm), `nh4` (ammonium, ppm) and `o2` (dissolved oxygen, mg/L),
   each a sensor and a `water_test` option, without regulation (no ReefDose

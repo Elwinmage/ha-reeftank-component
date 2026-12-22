@@ -15,7 +15,8 @@ ReefDose dialogs serve as is:
 
 - select  regulation_mode / regulation_parameter / regulation_test_kit
 - number  regulation_target, _potency, _tolerance, _tank_volume,
-          _max_change, _correction_days, _measurement, _reagent
+          _max_change, _correction_days, _measurement, _reagent,
+          _reagent_left
 - button  regulation_record / regulation_apply / regulation_dismiss
 - sensor  regulation_status, _proposed_dose, _consumption,
           _last_measurement, _tank_volume_used
@@ -86,6 +87,8 @@ _LOGGER = logging.getLogger(__name__)
 
 # Results and dose changes listed in the attributes (card chart)
 HISTORY_SHOWN = 60
+# Syringe of the titration kits (mL)
+SYRINGE_ML = 1.0
 
 
 class DoserEntity(Entity):
@@ -579,6 +582,43 @@ class ReagentNumber(RegulationNumber):
         )
 
 
+class ReagentLeftNumber(ReagentNumber):
+    """The same reading, seen from the other side: what is left in the 1 mL
+    syringe once the colour has changed, as its graduations show it. Nothing of
+    its own is stored: it writes the reagent used, so both numbers always agree.
+
+    Unavailable for a test counted in drops, or using more than one syringe.
+    """
+
+    @property
+    def available(self) -> bool:  # type: ignore[override]
+        test = self._test()
+        return (
+            super().available
+            and test is not None
+            and test.amount_unit == "ml"
+            and test.amounts()[1] <= SYRINGE_ML
+        )
+
+    @property
+    def native_min_value(self) -> float:  # type: ignore[override]
+        return max(0.0, round(SYRINGE_ML - super().native_max_value, 3))
+
+    @property
+    def native_max_value(self) -> float:  # type: ignore[override]
+        test = self._test()
+        low = test.amounts()[0] if test is not None else 0.0
+        return round(SYRINGE_ML - low, 3)
+
+    @property
+    def native_value(self) -> float:  # type: ignore[override]
+        # Rounded: 1 - 0.65 is 0.35, not 0.35000000000000003
+        return round(SYRINGE_ML - super().native_value, 3)
+
+    async def async_set_native_value(self, value: float) -> None:
+        await super().async_set_native_value(round(SYRINGE_ML - value, 3))
+
+
 class TankVolumeNumber(RegulationNumber):
     """Water volume set by the user; 0 to take the aquarium's."""
 
@@ -969,6 +1009,14 @@ def _head_entities(
                 0.01,
                 UnitOfVolume.MILLILITERS,
                 "mdi:eyedropper-variant",
+            ),
+            ReagentLeftNumber(
+                *args,
+                "regulation_reagent_left",
+                "reagent_ml",
+                0.01,
+                UnitOfVolume.MILLILITERS,
+                "mdi:needle",
             ),
             *(TaskIntervalNumber(*args, task) for task in TASKS),
         ]

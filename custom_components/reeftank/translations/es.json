@@ -167,6 +167,9 @@
       "regulation_reagent": {
         "name": "Reactivo utilizado canal {head}"
       },
+      "regulation_reagent_left": {
+        "name": "Restante en la jeringa de 1 mL canal {head}"
+      },
       "regulation_tank_volume": {
         "name": "Volumen de agua del acuario canal {head}"
       },
