@@ -324,8 +324,12 @@
           "single": "Single",
           "hourly": "24 hours",
           "timer": "Timer",
-          "custom": "Custom"
+          "custom": "Custom",
+          "external": "Set outside Home Assistant"
         }
+      },
+      "doser_daily_dose": {
+        "name": "Head {head} daily dose"
       }
     },
     "switch": {

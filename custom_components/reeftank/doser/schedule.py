@@ -16,6 +16,10 @@ What each integration can program is told by ``capabilities``. Reading and
 writing follow its own way: the schedule editor entities and their "save
 schedule" button (TheMicDiet), the ``set_dosing_program`` service and the
 "program" sensor (SH1FT-W).
+
+A pump cannot be asked for its program: what is read here is the last one
+Home Assistant sent. One set in the vendor's app is not known (``type`` None);
+what the pump doses then tells about it (observed.py).
 """
 
 from __future__ import annotations
@@ -71,7 +75,7 @@ _DAY_PRESETS: Final = {
 }
 
 # TheMicDiet's schedule types <-> ours
-_THEMICDIET_TYPES: Final = {
+THEMICDIET_TYPES: Final = {
     "single": SINGLE,
     "auto": HOURLY,
     "timer": TIMER,
@@ -171,7 +175,7 @@ def running(hass: HomeAssistant, pump: ChihirosPump, head: int) -> bool:
 
 
 def read(hass: HomeAssistant, pump: ChihirosPump, head: int) -> dict[str, Any]:
-    """The program of a head (``type`` None: it has none)."""
+    """The program Home Assistant sent to a head (``type`` None: none)."""
     if pump.profile is SH1FTW:
         return _read_sh1ftw(hass, pump, head)
     return _read_themicdiet(hass, pump, head)
@@ -181,11 +185,50 @@ def _empty() -> dict[str, Any]:
     return {"type": None, "dd": 0.0, "days": list(EVERY_DAY)}
 
 
+def _saved_themicdiet(saved: Any) -> dict[str, Any]:
+    """The program accepted by the pump, from the schedule switch."""
+    program = dict(saved or {})
+    kind = THEMICDIET_TYPES.get(str(program.get("type")))
+    points = [
+        (int(p["start_hour"]) * 60 + int(p["start_minute"]), p)
+        for p in program.get("points") or []
+    ]
+    if kind is None or not points:
+        return _empty()
+    points.sort(key=lambda point: point[0])
+    first = points[0][0]
+    schedule: dict[str, Any] = {
+        "type": kind,
+        "dd": float(program.get("daily_ml") or 0),
+        "days": days_of_option(program.get("days")) or list(EVERY_DAY),
+    }
+    if kind == SINGLE:
+        schedule["time"] = first
+    elif kind == HOURLY:
+        schedule["min"] = first % 60
+    elif kind == TIMER:
+        schedule["intervals"] = [
+            {"st": st, "volume": float(p["volume_ml"])} for st, p in points
+        ]
+    else:
+        schedule["intervals"] = [
+            {"st": st, "end": st + int(p["duration_minutes"]), "nd": int(p["number"])}
+            for st, p in points
+        ]
+    return schedule
+
+
 def _read_themicdiet(
     hass: HomeAssistant, pump: ChihirosPump, head: int
 ) -> dict[str, Any]:
+    # The editor entities hold a draft: with nothing saved they show their
+    # defaults (1 mL at 09:00), which the pump does not dose
+    switch = read_state(hass, pump.entity(head, TK_SCHEDULE))
+    if switch is not None and "saved_schedule" in switch.attributes:
+        return _saved_themicdiet(switch.attributes["saved_schedule"])
+    # Older versions of the integration: the editor is all there is
     type_state = read_state(hass, pump.entity(head, TK_SCHEDULE_TYPE))
-    kind = _THEMICDIET_TYPES.get(type_state.state) if type_state else None
+    kind = THEMICDIET_TYPES.get(type_state.state) if type_state else None
     if kind is None:
         return _empty()
     days_state = read_state(hass, pump.entity(head, TK_SCHEDULE_DAYS))
@@ -386,7 +429,7 @@ async def _write_themicdiet(
     entity = pump.entity
     if entity(head, TK_SCHEDULE_SAVE) is None:
         raise ValueError(f"{pump.name}: head {head} has no save schedule button")
-    option = next(k for k, v in _THEMICDIET_TYPES.items() if v == s["type"])
+    option = next(k for k, v in THEMICDIET_TYPES.items() if v == s["type"])
     await _set(hass, "select", entity(head, TK_SCHEDULE_TYPE), option=option)
     days_entity = entity(head, TK_SCHEDULE_DAYS)
     days_state = read_state(hass, days_entity)
@@ -471,7 +514,10 @@ async def async_apply_dose(
     """
     schedule = read(hass, pump, head)
     if schedule["type"] is None:
-        raise ValueError(f"{pump.name}: head {head} has no program to change")
+        raise ValueError(
+            f"{pump.name}: head {head} has no program sent from Home Assistant "
+            "to change: save one first"
+        )
     if schedule["type"] == TIMER:
         volumes = [i["volume"] for i in schedule["intervals"]]
         schedule["intervals"] = [

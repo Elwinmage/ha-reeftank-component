@@ -313,6 +313,7 @@ class DoserManager:
             for head, entities in pump.heads.items():
                 for key in (
                     chihiros.TK_DOSED_TODAY,
+                    chihiros.TK_HA_DOSES,
                     chihiros.TK_LAST_CALIBRATION,
                     chihiros.TK_LIQUID,
                 ):
@@ -338,7 +339,11 @@ class DoserManager:
             # The bottle of the head is drawn from its name
             self.store.notify()
             return
+        if key == chihiros.TK_HA_DOSES:
+            self.regulator.observe(device_id, head)
+            return
         if key == chihiros.TK_DOSED_TODAY:
+            self.regulator.observe(device_id, head)
             try:
                 volume = float(value)
             except ValueError:

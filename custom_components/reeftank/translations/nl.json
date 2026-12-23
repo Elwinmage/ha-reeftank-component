@@ -324,8 +324,12 @@
           "single": "Enkel",
           "hourly": "24 uur",
           "timer": "Timer",
-          "custom": "Aangepast"
+          "custom": "Aangepast",
+          "external": "Buiten Home Assistant ingesteld"
         }
+      },
+      "doser_daily_dose": {
+        "name": "Dagdosis kop {head}"
       }
     },
     "switch": {

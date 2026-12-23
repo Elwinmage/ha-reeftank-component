@@ -324,8 +324,12 @@
           "single": "Einmalig",
           "hourly": "24 Stunden",
           "timer": "Timer",
-          "custom": "Benutzerdefiniert"
+          "custom": "Benutzerdefiniert",
+          "external": "Außerhalb von Home Assistant eingestellt"
         }
+      },
+      "doser_daily_dose": {
+        "name": "Kopf {head} Tagesdosis"
       }
     },
     "switch": {

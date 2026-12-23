@@ -324,8 +324,12 @@
           "single": "Pojedynczy",
           "hourly": "24 godziny",
           "timer": "Timer",
-          "custom": "Własny"
+          "custom": "Własny",
+          "external": "Ustawiony poza Home Assistant"
         }
+      },
+      "doser_daily_dose": {
+        "name": "Dawka dzienna głowicy {head}"
       }
     },
     "switch": {

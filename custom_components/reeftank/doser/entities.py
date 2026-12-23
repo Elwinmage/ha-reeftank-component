@@ -311,16 +311,24 @@ async def async_dress_head(
 class DoserScheduleSensor(DoserEntity, SensorEntity):  # type: ignore[misc]
     """Program of a head, in the shape of a ReefDose schedule (schedule.py).
 
-    The state is its type (``none`` without program); the attributes hold
-    the ``schedule``, whether it runs (``enabled``) and what the head's
-    integration can program (``capabilities``). It is sent with the
-    ``reeftank.doser_schedule`` service.
+    The state is its type (``none`` without program, ``external`` when the
+    head runs one Home Assistant did not send); the attributes hold the
+    ``schedule``, whether it runs (``enabled``), what the head's integration
+    can program (``capabilities``) and, for an ``external`` one, what it looks
+    like (``observed``, None before a whole day was seen). It is sent with
+    the ``reeftank.doser_schedule`` service.
     """
 
     _attr_icon = "mdi:calendar-clock"
 
-    def __init__(self, manager: DoserManager, pump: ChihirosPump, head: int) -> None:
-        super().__init__(manager, pump, head, "doser_schedule")
+    def __init__(
+        self,
+        manager: DoserManager,
+        pump: ChihirosPump,
+        head: int,
+        key: str = "doser_schedule",
+    ) -> None:
+        super().__init__(manager, pump, head, key)
         self._unsub_states: Callable[[], None] | None = None
 
     @property
@@ -329,17 +337,23 @@ class DoserScheduleSensor(DoserEntity, SensorEntity):  # type: ignore[misc]
         kind = (
             None if pump is None else schedule.read(self.hass, pump, self._head)["type"]
         )
-        return kind or "none"
+        if kind:
+            return kind
+        external = self._manager.regulator.external(self._device_id, self._head)
+        return "external" if external else "none"
 
     def _extra_attributes(self) -> dict[str, Any]:
         pump = self.pump
         if pump is None:
             return {}
+        regulator = self._manager.regulator
         return {
             "integration": pump.profile.name,
             "enabled": schedule.running(self.hass, pump, self._head),
             "schedule": schedule.read(self.hass, pump, self._head),
             "capabilities": schedule.capabilities(pump, self._head),
+            "external": regulator.external(self._device_id, self._head),
+            "observed": regulator.observed_program(self._device_id, self._head),
         }
 
     async def async_added_to_hass(self) -> None:
@@ -372,6 +386,26 @@ class DoserScheduleSensor(DoserEntity, SensorEntity):  # type: ignore[misc]
     @callback
     def _on_head_state(self, _event: Any) -> None:
         self.async_write_ha_state()
+
+
+class DailyDoseSensor(DoserScheduleSensor):
+    """Daily dose of the program of a head (mL), whatever its integration:
+    the one sent, else the one observed (unknown before a whole day)."""
+
+    _attr_icon = "mdi:cup-water"
+    _attr_native_unit_of_measurement = UnitOfVolume.MILLILITERS
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, manager: DoserManager, pump: ChihirosPump, head: int) -> None:
+        super().__init__(manager, pump, head, "doser_daily_dose")
+
+    @property
+    def native_value(self) -> float | None:  # type: ignore[override]
+        return self._manager.regulator.daily_dose(self._device_id, self._head)
+
+    def _extra_attributes(self) -> dict[str, Any]:
+        external = self._manager.regulator.external(self._device_id, self._head)
+        return {"estimated": external}
 
 
 # =============================================================================
@@ -1034,6 +1068,7 @@ def _head_entities(
     if platform == "sensor":
         return [
             DoserScheduleSensor(*args),
+            DailyDoseSensor(*args),
             StatusSensor(*args),
             RegulationSensor(
                 *args,

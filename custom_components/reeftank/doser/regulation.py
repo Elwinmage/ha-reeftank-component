@@ -44,6 +44,7 @@ from ..const import TEST_UNITS
 from ..models import placed_devices
 from . import chihiros, schedule
 from .chihiros import ChihirosPump
+from .observed import Observed
 from .regulation_core import (
     Measurement,
     Proposal,
@@ -283,6 +284,8 @@ class HeadState:
     settings: HeadSettings = field(default_factory=HeadSettings.default)
     # Volume the pump reported dosed per day (ISO date -> mL)
     daily: dict[str, float] = field(default_factory=dict[str, float])
+    # Doses of a program Home Assistant did not send (observed.py)
+    observed: Observed = field(default_factory=Observed)
     proposal: Proposal | None = None
     # Dose changes: {"at", "from", "to", "action"}
     history: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
@@ -302,6 +305,7 @@ class HeadState:
             daily={
                 k: float(v) for k, v in daily.items() if isinstance(v, (int, float))
             },
+            observed=Observed.from_dict(data.get("observed")),
             proposal=Proposal.from_dict(data.get("proposal")),
             history=[
                 h for h in (as_dict(i) for i in as_list(data.get("history"))) if h
@@ -314,6 +318,7 @@ class HeadState:
         return {
             "settings": self.settings.as_dict(),
             "daily": dict(self.daily),
+            "observed": self.observed.as_dict(),
             "proposal": self.proposal.as_dict() if self.proposal else None,
             "history": list(self.history),
             "handled_test": self.handled_test,
@@ -380,6 +385,8 @@ class DoseRegulator:
         self.data = data
         self.store = store
         self.pumps: dict[str, ChihirosPump] = {}
+        # Heads whose counter is being followed (see Observed.record)
+        self._followed: set[tuple[str, int]] = set()
 
     def now(self) -> datetime:
         return dt_util.now()
@@ -398,9 +405,74 @@ class DoseRegulator:
     def head_state(self, device_id: str, head: int) -> HeadState:
         return cast(HeadState, self.store.head(device_id, head))
 
+    def external(self, device_id: str, head: int) -> bool:
+        """Whether a head runs a program Home Assistant did not send."""
+        pump = self.pumps.get(device_id)
+        if pump is None or schedule.read(self.hass, pump, head)["type"] is not None:
+            return False
+        mode = chihiros.read_state(
+            self.hass, pump.entity(head, chihiros.TK_SCHEDULE_MODE)
+        )
+        if mode is not None and mode.state == "inactive":
+            return False
+        if mode is not None and mode.state in schedule.THEMICDIET_TYPES:
+            return True
+        observed = self.head_state(device_id, head).observed
+        return observed.seen(dt_util.as_local(self.now()).date())
+
+    def observed_program(self, device_id: str, head: int) -> dict[str, Any] | None:
+        """What such a program looks like, None before a whole day was seen."""
+        pump = self.pumps.get(device_id)
+        if pump is None or not self.external(device_id, head):
+            return None
+        return self.head_state(device_id, head).observed.program(
+            dt_util.as_local(self.now()).date(), schedule.capabilities(pump, head)
+        )
+
+    def daily_dose(self, device_id: str, head: int) -> float | None:
+        """Daily dose of the program of a head (mL), running or not: the one
+        sent, else the one observed; None when it is not known (yet)."""
+        pump = self.pumps.get(device_id)
+        if pump is None:
+            return None
+        sent = schedule.read(self.hass, pump, head)
+        if sent["type"] is not None:
+            return float(sent["dd"])
+        if not self.external(device_id, head):
+            return 0.0
+        observed = self.observed_program(device_id, head)
+        return None if observed is None else float(observed["dd"])
+
     def current_dose(self, device_id: str, head: int) -> float:
         pump = self.pumps.get(device_id)
-        return 0.0 if pump is None else schedule.current_dose(self.hass, pump, head)
+        if pump is None:
+            return 0.0
+        observed = self.observed_program(device_id, head)
+        if observed is not None:
+            return float(observed["dd"])
+        return schedule.current_dose(self.hass, pump, head)
+
+    @callback
+    def observe(self, device_id: str, head: int) -> None:
+        """A counter of a head changed: write down the doses of a program
+        Home Assistant did not send."""
+        pump = self.pumps[device_id]
+        counter = chihiros.program_dosed_today(self.hass, pump, head)
+        key = (device_id, head)
+        if counter is None:
+            self._followed.discard(key)
+            return
+        gap = key not in self._followed
+        self._followed.add(key)
+        state = self.head_state(device_id, head)
+        if schedule.read(self.hass, pump, head)["type"] is not None:
+            if state.observed.days:
+                state.observed = Observed()
+                self.store.async_delay_save()
+            return
+        if state.observed.record(dt_util.as_local(self.now()), counter, gap):
+            self.store.async_delay_save()
+            self.store.notify()
 
     @callback
     def log_dosed(

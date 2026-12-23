@@ -143,7 +143,7 @@ async def test_sh1ftw_pump_is_mapped(hass: HomeAssistant) -> None:
     assert head["pump_container_size"] == ids["capacity"]
     assert head["pump_container_refilled"] == ids["refill"]
     assert head["pump_container_lasts"] == ids["days_left"]
-    assert head["ha_today"] == ids["dosed_today"]  # its own key
+    assert head["pump_ha_doses_today"] == ids["dosed_today"]
     assert pump.common == {"dosing_delay": pump_ids["delay"]}
     assert chihiros.missing_keys(pump) == []
     assert schedule.capabilities(pump, 1)["types"] == ["single", "timer", "custom"]
@@ -444,6 +444,7 @@ async def test_schedule_sensor_and_service(
 ) -> None:
     pump_ids = make_sh1ftw_pump(hass, heads=1)
     device_id = pump_ids["device_id"]
+    hass.states.async_set(pump_ids["ids"][1]["dosing_daily_ul"], "0")
     await start(hass, placed=device_id)
     sensor = reeftank_entity(hass, device_id, 1, "doser_schedule")
     state = state_of(hass, sensor)

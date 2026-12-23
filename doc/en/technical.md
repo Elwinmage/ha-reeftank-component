@@ -453,6 +453,15 @@ attribute `channel`) and two maintenance tasks.
   (`device_id`, `head`, `schedule`) validates it (the app's limits: 0.2 mL a
   dose, 24 doses a day) and sends it: the editor entities filled then "save
   schedule" (and the head switched on), or `set_dosing_program`.
+  What is read is the program Home Assistant sent (`saved_schedule` of
+  TheMicDiet's schedule switch, `plan` of SH1FT-W's), never the draft of the
+  editor. The pump has no read-back: for a head without one, the rises of its
+  counter (`pump_dosed_today` less the manual doses of Home Assistant) are
+  written down (`doser/observed.py`, 7 days in the store). Any of them, or the
+  mode a legacy pump reports, makes the head `external`; the last whole day
+  gives the estimate (`observed`). A day with a rise at an unknown time
+  (restart, pump out of reach) is not a whole one. The estimate is never sent
+  by the assisted dosing: a program must first be saved.
 - **Regulation**: `doser/regulation_core.py` and `catalog_tables.py` are
   copies of ha-reefbeat-component (`scripts/sync_regulation_core.py`). Tests
   are the aquarium's own (re-read, suspect results flagged again each time),

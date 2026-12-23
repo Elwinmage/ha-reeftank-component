@@ -55,6 +55,9 @@ TK_WINDOW_START: Final = "pump_window_start"  # time, one per window
 TK_WINDOW_END: Final = "pump_window_end"  # time, one per window
 TK_WINDOW_COUNT: Final = "pump_window_count"  # number, one per window
 TK_DOSED_TODAY: Final = "pump_dosed_today"  # sensor (mL)
+TK_HA_DOSES: Final = "pump_ha_doses_today"  # sensor (mL, manual doses)
+# sensor, legacy pumps only: single, auto, timer, free or inactive
+TK_SCHEDULE_MODE: Final = "pump_schedule_mode"
 TK_TOTAL: Final = "pump_total"  # sensor (mL)
 TK_LAST_CALIBRATION: Final = "pump_last_calibration"  # sensor (timestamp)
 TK_CONTAINER_SIZE: Final = "pump_container_size"  # number (mL)
@@ -72,6 +75,7 @@ SH_CAPACITY: Final = "capacity"  # number (mL)
 SH_REFILL: Final = "refill"  # button
 SH_ACTIVE: Final = "pump_active"  # switch
 SH_DEVICE_TODAY: Final = "device_today"  # sensor (mL, the pump's counter)
+SH_HA_TODAY: Final = "ha_today"  # sensor (mL, manual doses)
 SH_DEVICE_TOTAL: Final = "device_total"  # sensor (mL)
 SH_REMAINING: Final = "remaining"  # sensor (mL)
 SH_DAYS_LEFT: Final = "days_left"  # sensor (days)
@@ -137,6 +141,7 @@ SH1FTW: Final = Profile(
         SH_REFILL: TK_CONTAINER_REFILLED,
         SH_ACTIVE: TK_SCHEDULE,
         SH_DEVICE_TODAY: TK_DOSED_TODAY,
+        SH_HA_TODAY: TK_HA_DOSES,
         SH_DEVICE_TOTAL: TK_TOTAL,
         SH_REMAINING: TK_CONTAINER_REMAINING,
         SH_DAYS_LEFT: TK_CONTAINER_LASTS,
@@ -288,6 +293,22 @@ def read_state(hass: HomeAssistant, entity_id: str | None) -> State | None:
 def dosed_today(hass: HomeAssistant, pump: ChihirosPump, head: int) -> float | None:
     """Volume the pump reports dosed today by a head (mL)."""
     return read_number(hass, pump.entity(head, TK_DOSED_TODAY))
+
+
+def program_dosed_today(
+    hass: HomeAssistant, pump: ChihirosPump, head: int
+) -> float | None:
+    """Volume a head dosed today by its program (mL): the pump's counter
+    without the manual doses of Home Assistant, None when the pump did not
+    report it (TheMicDiet's sensor then gives Home Assistant's own count)."""
+    state = read_state(hass, pump.entity(head, TK_DOSED_TODAY))
+    volume = _number(state)
+    if state is None or volume is None:
+        return None
+    if state.attributes.get("source") == "home_assistant":
+        return None
+    manual = read_number(hass, pump.entity(head, TK_HA_DOSES)) or 0.0
+    return max(0.0, volume - manual)
 
 
 def liquid(hass: HomeAssistant, pump: ChihirosPump, head: int) -> str | None:

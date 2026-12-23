@@ -1,5 +1,13 @@
 # Unreleased
 
+- Chihiros pumps (ha-reef-card #135): a head programmed in the Chihiros app was
+  shown with a program it does not have, the defaults of the schedule editor
+  (1 mL at 09:00). The program read is now the one Home Assistant sent, never
+  a draft. The pump cannot give a program back: a head dosing without one is
+  `external`, and after a whole day its program is estimated from the pump's
+  counter (`observed`: volume, times to about 5 minutes, days seen).
+- Chihiros pumps: new sensor per head, `doser_daily_dose`, for both
+  integrations.
 - Assisted dosing of the Chihiros pumps: new number `regulation_reagent_left`
   (**Left in the 1 mL syringe**) next to the reagent used. Type what is left in
   the syringe after the titration; both numbers follow each other.

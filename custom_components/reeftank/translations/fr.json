@@ -324,8 +324,12 @@
           "single": "Unique",
           "hourly": "24 heures",
           "timer": "Minuterie",
-          "custom": "Personnalisé"
+          "custom": "Personnalisé",
+          "external": "Réglé hors de Home Assistant"
         }
+      },
+      "doser_daily_dose": {
+        "name": "Dose journalière tête {head}"
       }
     },
     "switch": {
