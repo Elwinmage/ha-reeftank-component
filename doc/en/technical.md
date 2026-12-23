@@ -469,9 +469,16 @@ attribute `channel`) and two maintenance tasks.
   `device_today`); a dose is applied to the program of the head (its daily
   dose, or the timer volumes rescaled). The advisor registers under
   `reeftank`.
+  The entities of a head whose mode is `off` are hidden in the entity registry
+  (`doser/visibility.py`, `hidden_by: integration`), all but
+  `regulation_mode`; those of an earlier version once (`regulation_hidden` in
+  the store). `hidden_by: user` is never touched.
 - **Supplement**: kept by reeftank (`DoserStore.supplements`, a catalog uid);
   choosing one sets the container size of the integration to the largest
-  bottle it is sold in, and TheMicDiet's head name. Without one, the bottle
+  bottle it is sold in, and TheMicDiet's head name. While the assisted dosing
+  is off it also sets the parameter (`supplement_target`: the verified
+  `effects`, with the potency; else the `kind`, else the `short_name`, N being
+  read as `no3` and P as `po4`; a mix sets nothing). Without one, the bottle
   is drawn from TheMicDiet's head name.
 - **Catalog**: `dosing_catalog.py` sets up the `water_tests`, `parameters` and
   `supplements` sections of the [ReefTech catalog](https://github.com/Elwinmage/reeftech-catalog)

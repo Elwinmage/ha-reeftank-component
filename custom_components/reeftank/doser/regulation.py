@@ -64,6 +64,8 @@ from .regulation_core import (
     split_advice_id,
     unit_factor,
 )
+from .supplements import supplement_target
+from .visibility import async_show_regulation
 
 if TYPE_CHECKING:
     from .. import ReefTankData
@@ -588,13 +590,63 @@ class DoseRegulator:
     async def async_set(self, device_id: str, head: int, key: str, value: Any) -> None:
         """Change a setting of a head, then recompute its state."""
         state = self.head_state(device_id, head)
+        was_off = state.settings.mode == "off"
         state.settings.set(key, value)
+        if key == "mode" and was_off != (value == "off"):
+            async_show_regulation(self.hass, device_id, head, value != "off")
         if key in _PROPOSAL_SETTINGS:
             # Other settings: the last test is worth a new look
             state.handled_test = None
             self._propose(device_id, head)
         self.refresh_status(device_id, head)
         await self._async_changed()
+
+    async def async_supplement_changed(self, device_id: str, head: int) -> None:
+        """Another supplement on a head: set the regulation to what it raises.
+
+        A head in assisted dosing keeps the settings of the user, but for a
+        potency never set. The one of the supplement before is not kept: a
+        dose worked out from it would be wrong.
+        """
+        state = self.head_state(device_id, head)
+        settings = state.settings
+        target = supplement_target(self.hass, self.store.supplement(device_id, head))
+        if settings.mode == "off":
+            settings.potency = 0.0
+            if target is not None:
+                self._use_target(settings, target)
+        elif (
+            target is None
+            or target[1] is None
+            or settings.potency > 0
+            or settings.parameter != target[0]
+        ):
+            return
+        else:
+            settings.potency = target[1]
+            self._propose(device_id, head)
+        self.refresh_status(device_id, head)
+        await self._async_changed()
+
+    @staticmethod
+    def _use_target(settings: HeadSettings, target: tuple[str, float | None]) -> None:
+        parameter, potency = target
+        if parameter in assisted_parameters():
+            settings.set("parameter", parameter)
+            settings.potency = potency or 0.0
+
+    @callback
+    def async_set_unused_heads(self) -> None:
+        """Heads whose supplement was chosen before the regulation followed
+        it: only those whose settings were never touched."""
+        for device_id, head in self.heads():
+            settings = self.head_state(device_id, head).settings
+            target = supplement_target(
+                self.hass, self.store.supplement(device_id, head)
+            )
+            if target is not None and settings == HeadSettings.default():
+                self._use_target(settings, target)
+                self.store.async_delay_save()
 
     # ---- proposal --------------------------------------------------------
 

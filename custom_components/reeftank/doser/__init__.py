@@ -43,6 +43,7 @@ from . import chihiros
 from .chihiros import ChihirosPump
 from .maintenance import TASKS, DoserTask
 from .regulation import DoseRegulator, HeadState, head_key, parse_when
+from .visibility import async_show_regulation
 
 if TYPE_CHECKING:
     from .. import ReefTankData
@@ -71,6 +72,9 @@ class DoserStore:
         self.tasks: dict[str, dict[str, Any]] = {}
         # "<device_id>:<head>" -> uid of the supplement (catalog)
         self.supplements: dict[str, str] = {}
+        # The assisted dosing entities of the heads not using it were hidden
+        # (once: the user may show them again)
+        self.regulation_hidden = False
         self._listeners: list[Callable[[], None]] = []
 
     async def async_load(self) -> None:
@@ -89,12 +93,14 @@ class DoserStore:
             for key, value in dict(raw.get("supplements") or {}).items()
             if value
         }
+        self.regulation_hidden = bool(raw.get("regulation_hidden"))
 
     def _data(self) -> dict[str, Any]:
         return {
             "heads": {key: state.as_dict() for key, state in self.heads.items()},
             "tasks": self.tasks,
             "supplements": self.supplements,
+            "regulation_hidden": self.regulation_hidden,
         }
 
     async def async_save(self) -> None:
@@ -231,6 +237,12 @@ class DoserManager:
             )
         )
         self._register_advisor()
+        if not self.store.regulation_hidden:
+            for device_id, head in self.regulator.heads():
+                mode = self.regulator.head_state(device_id, head).settings.mode
+                async_show_regulation(self.hass, device_id, head, mode != "off")
+            self.store.regulation_hidden = True
+            self.store.async_delay_save()
         for device_id, head in self.regulator.heads():
             self.regulator.refresh_status(device_id, head)
         # The counters and calibrations already known

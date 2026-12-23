@@ -22,6 +22,7 @@ from homeassistant.core import HomeAssistant
 
 from ..catalog_pack import Layer, build_view
 from ..catalog_runtime import builtin_dir, get_updater
+from ..catalog_tables import PARAMETERS
 from ..const import DOMAIN
 from ..dosing_catalog import SUPPLEMENTS_CATALOG
 
@@ -33,6 +34,9 @@ NO_SUPPLEMENT_UID: Final[str] = "null"
 # Kinds a single head cannot dose: a bundle spreads over several ReefDose
 # heads in a ratio only the ReefDose firmware applies.
 _LEFT_OUT_KINDS: Final[frozenset[str]] = frozenset({"bundle"})
+
+# Short names of the catalog that are not the id of what they raise
+_ELEMENTS: Final[dict[str, str]] = {"n": "no3", "p": "po4", "iod": "i"}
 
 # Built-in snapshot, read once when the integration is imported (Home
 # Assistant imports custom integrations in its executor): used until the
@@ -93,6 +97,33 @@ def supplement_by_uid(
     if not uid:
         return None
     return next((s for s in supplements(hass) if s["uid"] == uid), None)
+
+
+def supplement_target(
+    hass: HomeAssistant | None, uid: str | None
+) -> tuple[str, float | None] | None:
+    """What a supplement raises: the parameter, and by how much 1 mL raises
+    it in 100 L when its label tells it (verified catalog data). None when
+    it is not one the assisted dosing regulates, or raises several."""
+    data = next(
+        (
+            data
+            for catalog_id, data in _catalog_items(hass).items()
+            if uid and data.get("uid", catalog_id) == uid
+        ),
+        None,
+    )
+    if data is None:
+        return None
+    if data.get("verified"):
+        for effect in data.get("effects") or []:
+            if effect["parameter"] in PARAMETERS:
+                return effect["parameter"], float(effect["per_ml_per_100l"])
+    short = str(data.get("short_name") or "").strip().lower()
+    for name in (str(data.get("kind")), _ELEMENTS.get(short, short)):
+        if name in PARAMETERS:
+            return name, None
+    return None
 
 
 def supplement_by_fullname(

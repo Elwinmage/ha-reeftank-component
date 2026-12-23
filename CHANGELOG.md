@@ -1,5 +1,15 @@
 # Unreleased
 
+- Chihiros pumps (ha-reef-card #135): the assisted dosing entities of a head
+  (19 per head) are hidden while its assisted dosing is off; only
+  `regulation_mode`, which turns it on, stays. Hidden, not disabled: they keep
+  their state and ha-reef-card goes on using them. Those already registered
+  are hidden once, at the first start; an entity you hide yourself stays
+  hidden.
+- Chihiros pumps: the supplement chosen for a head sets the regulated
+  parameter while the assisted dosing is off (LCA Nitrogen: NO3, no longer KH),
+  and the potency when the catalog has it from the label. A head in use keeps
+  its settings, but for a potency never set.
 - Chihiros pumps (ha-reef-card #135): a head programmed in the Chihiros app was
   shown with a program it does not have, the defaults of the schedule editor
   (1 mL at 09:00). The program read is now the one Home Assistant sent, never

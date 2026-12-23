@@ -82,6 +82,7 @@ from .supplements import (
     supplements,
     unknown_supplement,
 )
+from .visibility import hidden_when_off
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -186,7 +187,8 @@ class DoserSupplementSelect(DoserEntity, SelectEntity):  # type: ignore[misc]
     drawn from that name, as a supplement of no catalog.
 
     Choosing a supplement sets the container size of the head (its
-    integration's) to the largest bottle it is sold in, and its name.
+    integration's) to the largest bottle it is sold in, and its name; and,
+    while its assisted dosing is off, the parameter it raises.
     """
 
     _attr_icon = "mdi:bottle-tonic-outline"
@@ -251,7 +253,12 @@ class DoserSupplementSelect(DoserEntity, SelectEntity):  # type: ignore[misc]
         supplement = supplement_by_fullname(self.hass, option)
         if supplement is None:
             raise HomeAssistantError(f"Unknown supplement: {option}")
+        changed = supplement["uid"] != self._uid()
         await store.async_set_supplement(self._device_id, self._head, supplement["uid"])
+        if changed:
+            await self._manager.regulator.async_supplement_changed(
+                self._device_id, self._head
+            )
         pump = self.pump
         if pump is not None:
             await async_dress_head(self.hass, pump, self._head, supplement)
@@ -421,6 +428,11 @@ class RegulationEntity(DoserEntity):
     @property
     def regulator(self) -> DoseRegulator:
         return self._manager.regulator
+
+    @property
+    def entity_registry_visible_default(self) -> bool:  # type: ignore[override]
+        """Hidden while the assisted dosing is off (visibility.py)."""
+        return self.state_data.settings.mode != "off" or not hidden_when_off(self._key)
 
     @property
     def state_data(self) -> HeadState:

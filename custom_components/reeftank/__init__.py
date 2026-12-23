@@ -253,6 +253,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ReefTankConfigEntry) -> 
     # reloads the entry to bring them (and their update entities) in
     if data.dosers.pumps:
         await async_setup_catalogs(hass, entry)
+        # The supplements are known from here on
+        data.dosers.regulator.async_set_unused_heads()
     else:
         data.dosers.on_first_pump = lambda: hass.config_entries.async_schedule_reload(
             entry.entry_id

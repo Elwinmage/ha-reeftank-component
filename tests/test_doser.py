@@ -1159,6 +1159,177 @@ async def test_supplement_of_a_head(
     assert supplements.supplement_by_uid(None, chosen["uid"]) is not None
 
 
+def _hidden(hass: HomeAssistant, device_id: str, head: int) -> dict[str, Any]:
+    """hidden_by of reeftank's entities of a head, by key."""
+    prefix = f"doser_{device_id}_{head}_"
+    return {
+        entry.unique_id.removeprefix(prefix): entry.hidden_by
+        for entry in er.async_get(hass).entities.values()
+        if entry.platform == DOMAIN and entry.unique_id.startswith(prefix)
+    }
+
+
+async def test_regulation_entities_hidden_while_off(
+    hass: HomeAssistant, pump_calls: PumpCalls
+) -> None:
+    """The assisted dosing entities show on the heads using it only."""
+    by_us = er.RegistryEntryHider.INTEGRATION
+    by_user = er.RegistryEntryHider.USER
+    pump = make_pump(hass, heads=2)
+    device_id = pump["device_id"]
+    entry = await start(hass, placed=device_id)
+    ent_reg = er.async_get(hass)
+    for head in (1, 2):
+        hidden = _hidden(hass, device_id, head)
+        assert {k for k, v in hidden.items() if v} == {
+            k for k in hidden if k.startswith("regulation_") and k != "regulation_mode"
+        }
+        assert set(hidden.values()) == {None, by_us}
+    # Hidden, they still have their state (the card uses them)
+    target = reeftank_entity(hass, device_id, 1, "regulation_target")
+    assert state_of(hass, target).state == "8.0"
+    # One the user hides, one the user shows
+    consumption = reeftank_entity(hass, device_id, 1, "regulation_consumption")
+    ent_reg.async_update_entity(consumption, hidden_by=by_user)
+    ent_reg.async_update_entity(target, hidden_by=None)
+    mode = reeftank_entity(hass, device_id, 1, "regulation_mode")
+    await call(hass, "select", "select_option", mode, option="off")
+    assert _hidden(hass, device_id, 1)["regulation_target"] is None
+    # Reeftank reloaded: the choices of the user are kept
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _hidden(hass, device_id, 1)["regulation_target"] is None
+    await call(hass, "select", "select_option", mode, option="assisted")
+    hidden = _hidden(hass, device_id, 1)
+    assert {k for k, v in hidden.items() if v} == {"regulation_consumption"}
+    assert _hidden(hass, device_id, 2)["regulation_target"] is by_us
+    await call(hass, "select", "select_option", mode, option="off")
+    hidden = _hidden(hass, device_id, 1)
+    assert hidden["regulation_target"] is by_us
+    assert hidden["regulation_consumption"] is by_user
+
+
+async def test_regulation_entities_of_an_earlier_version(
+    hass: HomeAssistant, hass_storage: dict[str, Any], pump_calls: PumpCalls
+) -> None:
+    """Registered visible before: hidden once, on the heads not using them;
+    a head never set up follows the supplement it already has."""
+    from custom_components.reeftank.doser import STORAGE_KEY
+    from custom_components.reeftank.doser.supplements import supplement_by_fullname
+
+    pump = make_pump(hass, heads=3)
+    device_id = pump["device_id"]
+    ent_reg = er.async_get(hass)
+    for head in (1, 2, 3):
+        ent_reg.async_get_or_create(
+            "number",
+            DOMAIN,
+            f"doser_{device_id}_{head}_regulation_target",
+            device_id=device_id,
+        )
+    iodine = supplement_by_fullname(None, "Seachem - Reef Iodine")
+    assert iodine is not None
+    hass_storage[STORAGE_KEY] = {
+        "version": 1,
+        "key": STORAGE_KEY,
+        "data": {
+            "heads": {
+                f"{device_id}:1": {"settings": {"mode": "assisted"}},
+                f"{device_id}:3": {"settings": {"target": 9.0}},
+            },
+            "supplements": {f"{device_id}:{h}": iodine["uid"] for h in (1, 2, 3)},
+        },
+    }
+    await start(hass, placed=device_id)
+    assert _hidden(hass, device_id, 1)["regulation_target"] is None
+    for head in (2, 3):
+        assert (
+            _hidden(hass, device_id, head)["regulation_target"]
+            is er.RegistryEntryHider.INTEGRATION
+        )
+    parameters = [
+        state_of(
+            hass, reeftank_entity(hass, device_id, head, "regulation_parameter")
+        ).state
+        for head in (1, 2, 3)
+    ]
+    assert parameters == ["kh", "i", "kh"]
+
+
+async def test_supplement_sets_the_regulation(
+    hass: HomeAssistant, pump_calls: PumpCalls
+) -> None:
+    """The parameter and the potency come from the supplement chosen."""
+    pump = make_pump(hass, heads=1)
+    device_id = pump["device_id"]
+    entry = await start(hass, placed=device_id)
+    settings = entry.runtime_data.dosers.store.head(device_id, 1).settings
+    supplement = reeftank_entity(hass, device_id, 1, "doser_supplement")
+    mode = reeftank_entity(hass, device_id, 1, "regulation_mode")
+    potency = reeftank_entity(hass, device_id, 1, "regulation_potency")
+
+    async def choose(fullname: str) -> tuple[str, float]:
+        await call(hass, "select", "select_option", supplement, option=fullname)
+        return settings.parameter, settings.potency
+
+    # Verified label: the potency too
+    assert await choose("Red Sea - Potassium (Colors B)") == ("k", 1.75)
+    assert settings.target == 400.0
+    # No label data: the potency of the bottle before does not stay
+    assert await choose("Seachem - Reef Iodine") == ("i", 0.0)
+    # Raises nothing regulated: the parameter stays the user's choice
+    assert await choose("Brightwell - Koralcolor") == ("i", 0.0)
+    # The same one again changes nothing
+    settings.potency = 0.7
+    assert await choose("Brightwell - Koralcolor") == ("i", 0.7)
+    settings.potency = 0.0
+    # In use: the settings are the user's, but a potency never set
+    await call(hass, "select", "select_option", mode, option="assisted")
+    assert await choose("BRS - Liquid alkalinity") == ("i", 0.0)
+    assert await choose("Red Sea - Potassium (Colors B)") == ("i", 0.0)
+    settings.set("parameter", "k")
+    assert await choose("Seachem - Reef Iodine") == ("k", 0.0)
+    assert await choose("Red Sea - Potassium (Colors B)") == ("k", 1.75)
+    assert state_of(hass, potency).state == "1.75"
+    await choose("Seachem - Reef Iodine")
+    assert settings.potency == 1.75
+
+
+def test_supplement_targets(monkeypatch: pytest.MonkeyPatch) -> None:
+    from custom_components.reeftank.doser import supplements
+
+    found = {
+        s["fullname"]: supplements.supplement_target(None, s["uid"])
+        for s in supplements.supplements(None)
+    }
+    assert found["BRS - Liquid alkalinity"] == ("kh", None)
+    assert found["Seachem - Reef Iodine"] == ("i", None)
+    assert found["Tropic Marin - Plus-NP"] is None
+    assert found["Red Sea - KH/Alkalinity (Foundation B)"] == ("kh", 0.1)
+    assert supplements.supplement_target(None, None) is None
+    assert supplements.supplement_target(None, "gone") is None
+    # An effect on what is not regulated says nothing
+    monkeypatch.setattr(
+        supplements,
+        "_catalog_items",
+        lambda _hass: {
+            "n": {"kind": "nutrient", "short_name": "N"},
+            "p": {"kind": "nutrient", "short_name": "P"},
+            "npk": {"kind": "nutrient", "short_name": "NPK"},
+            "x": {
+                "verified": True,
+                "effects": [{"parameter": "sr", "per_ml_per_100l": 1}],
+            },
+        },
+    )
+    assert supplements.supplement_target(None, "x") is None
+    # Nutrients: nitrogen is tested as nitrate, phosphorus as phosphate; a
+    # mix is left to the user
+    assert supplements.supplement_target(None, "n") == ("no3", None)
+    assert supplements.supplement_target(None, "p") == ("po4", None)
+    assert supplements.supplement_target(None, "npk") is None
+
+
 async def test_dosing_catalogs(hass: HomeAssistant, hass_ws_client: Any) -> None:
     """With a doser: the water tests and parameters of the ReefTech catalog,
     their own device and commands; the species catalog keeps its own."""
