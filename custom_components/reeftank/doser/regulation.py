@@ -63,6 +63,7 @@ from .regulation_core import (
     propose_dose,
     split_advice_id,
     unit_factor,
+    usual_interval,
 )
 from .supplements import supplement_target
 from .visibility import async_show_regulation
@@ -683,6 +684,7 @@ class DoseRegulator:
             at=self.now(),
             max_dose=MAX_DAILY_DOSE_ML,
             step=DOSE_STEP,
+            test_days=usual_interval(valid),
         )
         state.proposal = (
             proposal if proposal_worth_it(proposal) else confirmation(proposal)

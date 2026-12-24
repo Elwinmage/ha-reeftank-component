@@ -537,7 +537,7 @@ async def test_confirmed_dose_and_record_button(
         "number",
         "set_value",
         reeftank_entity(hass, device_id, 1, "regulation_measurement"),
-        value=8.3,
+        value=8.1,
     )
     await call(
         hass,
@@ -546,7 +546,7 @@ async def test_confirmed_dose_and_record_button(
         reeftank_entity(hass, device_id, 1, "regulation_record"),
     )
     entry = hass.config_entries.async_entries(DOMAIN)[0]
-    assert entry.runtime_data.monitoring.last_test("a1b2", "kh")[1] == 8.3
+    assert entry.runtime_data.monitoring.last_test("a1b2", "kh")[1] == 8.1
     status = reeftank_entity(hass, device_id, 1, "regulation_status")
     # In tolerance of the target, no consumption known: the dose holds
     assert state_of(hass, status).state == "dose_confirmed"
@@ -1030,7 +1030,7 @@ async def test_confirmed_advice(hass: HomeAssistant, pump_calls: PumpCalls) -> N
     device_id = pump["device_id"]
     entry = await start(hass, placed=device_id)
     await assisted(hass, device_id)
-    await water_test(hass, "kh", 8.3)
+    await water_test(hass, "kh", 8.1)
     regulator = entry.runtime_data.dosers.regulator
     advice = await regulator.async_advise("a1b2", "kh")
     assert advice[0]["status"] == "confirmed"

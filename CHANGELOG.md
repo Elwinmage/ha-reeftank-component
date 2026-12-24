@@ -1,5 +1,10 @@
 # Unreleased
 
+- Assisted dosing of the Chihiros pumps: as for the ReefDose, the proposed dose
+  now follows the trend of the tests, extended to the next one, and the potency
+  weighs less. A stable value in its range keeps its dose; one about to leave it
+  gets a small change; the correction is spread over the usual time between two
+  tests instead of 3 days.
 - Chihiros pumps (ha-reef-card #135): the assisted dosing entities of a head
   (19 per head) are hidden while its assisted dosing is off; only
   `regulation_mode`, which turns it on, stays. Hidden, not disabled: they keep
