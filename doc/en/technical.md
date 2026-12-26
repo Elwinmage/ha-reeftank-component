@@ -431,8 +431,8 @@ hass.data.setdefault("reeftech_dose_advisors", {})["redsea"] = {
 
 Reeftank drives the dosing pumps of either `chihiros` integration without
 changing it (`doser/`): [TheMicDiet's](https://github.com/TheMicDiet/chihiros-led-control)
-("themicdiet", a schedule editor made of entities and its "save schedule"
-button) or [SH1FT-W's](https://github.com/SH1FT-W/chihiros) ("sh1ftw", a
+("themicdiet", a `set_dosing_schedule` service; before 2.0.0, a schedule
+editor made of entities and its "save schedule" button) or [SH1FT-W's](https://github.com/SH1FT-W/chihiros) ("sh1ftw", a
 `set_dosing_program` service and a "program" sensor). It finds them in the
 registries (a device of the `chihiros` platform with a head's "dose now"
 button: `pump_dose` for TheMicDiet, `dose` for SH1FT-W, which tells the
@@ -451,8 +451,10 @@ attribute `channel`) and two maintenance tasks.
   no 24 hours, one custom period). The `doser_schedule` sensor gives the
   program, whether it runs and the capabilities; the `doser_schedule` service
   (`device_id`, `head`, `schedule`) validates it (the app's limits: 0.2 mL a
-  dose, 24 doses a day) and sends it: the editor entities filled then "save
-  schedule" (and the head switched on), or `set_dosing_program`.
+  dose, 24 doses a day) and sends it: `set_dosing_schedule`, or
+  `set_dosing_program`; with TheMicDiet's before 2.0.0 (a head with a "save
+  schedule" button, `ChihirosPump.has_editor`), the editor entities filled
+  then "save schedule" (and the head switched on).
   What is read is the program Home Assistant sent (`saved_schedule` of
   TheMicDiet's schedule switch, `plan` of SH1FT-W's), never the draft of the
   editor. The pump has no read-back: for a head without one, the rises of its
@@ -491,7 +493,8 @@ attribute `channel`) and two maintenance tasks.
   of the first two is installed into `catalog_tables`.
 - **Translation keys**: the keys used (`TK_*` for TheMicDiet, `SH_*` for
   SH1FT-W, in `doser/chihiros.py`) are checked against the integrations'
-  repositories by ha-reef-card's `scripts/check_third_party.py`.
+  repositories by ha-reef-card's `scripts/check_third_party.py`. The `V1_*`
+  ones, of the editor of TheMicDiet's before 2.0.0, are not: they are gone.
 
 ### Provided by `redsea` (separate repo)
 

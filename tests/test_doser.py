@@ -96,10 +96,27 @@ def pump_calls(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> PumpCall
     return recorder
 
 
+# The entities TheMicDiet's 2.0.0 removed: its schedule editor
+V1_EDITOR = (
+    "schedule_save",
+    "schedule_type",
+    "schedule_days",
+    "daily_dose",
+    "dose_time",
+    "hourly_minute",
+    "timer_",
+    "window_",
+)
+HEAD_V2 = [entity for entity in HEAD if not entity[1].startswith(V1_EDITOR)]
+
+
 def make_pump(
-    hass: HomeAssistant, heads: int = 2, address: str = ADDRESS
+    hass: HomeAssistant,
+    heads: int = 2,
+    address: str = ADDRESS,
+    head_entities: list[tuple[Any, ...]] = HEAD,
 ) -> dict[str, Any]:
-    """A Chihiros pump as its integration registers it."""
+    """A Chihiros pump as its integration registers it (``HEAD_V2``: 2.0.0)."""
     entry = MockConfigEntry(domain="chihiros", title="Dosing Pump", unique_id=address)
     entry.add_to_hass(hass)
     device = dr.async_get(hass).async_get_or_create(
@@ -113,7 +130,7 @@ def make_pump(
     ids: dict[int, dict[str, str]] = {}
     tag = address[-2:].lower()  # "p01_...": the entities of a pump
     for head in range(1, heads + 1):
-        for platform, suffix, key, state, *attributes in HEAD:
+        for platform, suffix, key, state, *attributes in head_entities:
             entity = ent_reg.async_get_or_create(
                 platform,
                 "chihiros",
@@ -415,13 +432,9 @@ async def test_apply_dose_on_the_pump(
     await schedule.async_apply_dose(hass, pump, 1, 8.0)
     volumes = {c["entity_id"]: c["value"] for c in pump_calls.of("number", "set_value")}
     assert volumes == {ids["timer_1_ml"]: 6.0, ids["timer_2_ml"]: 2.0}
-    # No program, no save button
+    # No program
     hass.states.async_set(ids["schedule_type"], "unknown")
     with pytest.raises(ValueError, match="no program"):
-        await schedule.async_apply_dose(hass, pump, 1, 8.0)
-    hass.states.async_set(ids["schedule_type"], "single")
-    del pump.heads[1]["pump_schedule_save"]
-    with pytest.raises(ValueError, match="no save schedule"):
         await schedule.async_apply_dose(hass, pump, 1, 8.0)
 
 

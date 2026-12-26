@@ -1,5 +1,11 @@
 # Unreleased
 
+- Chihiros pumps: support for version 2.0.0 of
+  [TheMicDiet's integration](https://github.com/TheMicDiet/chihiros-led-control),
+  which removed its schedule editor entities. A program is sent with its
+  `chihiros.set_dosing_schedule` action, and the days of the program are read
+  from their new format (they were read as every day). The versions before go
+  on working through their editor.
 - Assisted dosing of the Chihiros pumps: as for the ReefDose, the proposed dose
   now follows the trend of the tests, extended to the next one, and the potency
   weighs less. A stable value in its range keeps its dose; one about to leave it

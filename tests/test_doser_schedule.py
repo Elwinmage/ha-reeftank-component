@@ -15,7 +15,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
-from test_doser import PumpCalls, make_pump, reeftank_entity, start
+from test_doser import HEAD_V2, PumpCalls, make_pump, reeftank_entity, start
 
 from custom_components.reeftank.const import DOMAIN
 from custom_components.reeftank.doser import chihiros, schedule
@@ -377,6 +377,95 @@ async def test_themicdiet_program_is_written(
         await schedule.async_write(
             hass, pump, 1, {"type": "single", "dd": 6, "time": 0}
         )
+
+
+async def test_themicdiet_v2_program_is_read(hass: HomeAssistant) -> None:
+    pump_ids = make_pump(hass, heads=1, head_entities=HEAD_V2)
+    pump = chihiros.find_pumps(hass)[pump_ids["device_id"]]
+    switch = pump_ids["ids"][1]["schedule"]
+    assert pump.profile is THEMICDIET
+    assert not pump.has_editor(1)
+    assert chihiros.missing_keys(pump) == []
+    caps = schedule.capabilities(pump, 1)
+    assert caps["types"] == ["single", "hourly", "timer", "custom"]
+    assert (caps["timer_max"], caps["custom_max"]) == (4, 2)
+    assert schedule.read(hass, pump, 1)["type"] is None
+    saved: dict[str, Any] = {
+        "type": "single",
+        "daily_ml": 6.0,
+        "points": [{"start_hour": 9, "start_minute": 30, "volume_ml": 6.0}],
+    }
+    # The days: a mask, Monday first
+    for mask, days in (
+        (0b1000000, [1]),
+        (0b0000001, [7]),
+        (0b1010000, [1, 3]),
+        (127, [1, 2, 3, 4, 5, 6, 7]),
+        (None, [1, 2, 3, 4, 5, 6, 7]),
+        (0, [1, 2, 3, 4, 5, 6, 7]),
+    ):
+        attributes = {"saved_schedule": {**saved, "frequency": mask}}
+        hass.states.async_set(switch, "on", attributes)
+        assert schedule.read(hass, pump, 1) == {
+            "type": "single",
+            "dd": 6.0,
+            "days": days,
+            "time": 570,
+        }
+
+
+async def test_themicdiet_v2_program_is_written(
+    hass: HomeAssistant, pump_calls: PumpCalls
+) -> None:
+    pump_ids = make_pump(hass, heads=2, head_entities=HEAD_V2)
+    pump = chihiros.find_pumps(hass)[pump_ids["device_id"]]
+
+    async def sent(program: dict[str, Any]) -> dict[str, Any]:
+        pump_calls.calls.clear()
+        await schedule.async_write(hass, pump, 2, program)
+        # The service only: it starts the program itself
+        assert len(pump_calls.calls) == 1
+        return pump_calls.of("chihiros", "set_dosing_schedule")[0]
+
+    assert await sent({"type": "single", "dd": 6, "time": 540, "days": [3, 1]}) == {
+        "device_id": pump_ids["device_id"],
+        "channel": 2,
+        "mode": "single",
+        "points": [{"start": "09:00", "ml": 6.0}],
+        "weekdays": ["monday", "wednesday"],
+        "daily_ml": 6.0,
+        "active": True,
+    }
+    hourly = await sent({"type": "hourly", "dd": 10, "min": 5})
+    assert hourly["mode"] == "auto"
+    assert hourly["points"] == [{"start": "00:05", "ml": 0.42}]
+    assert hourly["daily_ml"] == 10.0
+    assert len(hourly["weekdays"]) == 7
+    intervals = [{"st": 1200, "volume": 2}, {"st": 480, "volume": 1}]
+    timer = await sent({"type": "timer", "intervals": intervals})
+    assert timer["points"] == [
+        {"start": "08:00", "ml": 1.0},
+        {"start": "20:00", "ml": 2.0},
+    ]
+    assert timer["daily_ml"] == 3.0
+    window = {"st": 600, "end": 720, "nd": 4}
+    custom = await sent({"type": "custom", "dd": 8, "intervals": [window]})
+    assert custom["mode"] == "free"
+    assert custom["points"] == [{"start": "10:00", "end": "12:00", "count": 4}]
+    # The assisted dosing keeps the days of the program it changes
+    saved = {
+        "type": "single",
+        "frequency": 0b1010000,
+        "daily_ml": 6.0,
+        "points": [{"start_hour": 9, "start_minute": 0, "volume_ml": 6.0}],
+    }
+    switch = pump_ids["ids"][2]["schedule"]
+    hass.states.async_set(switch, "on", {"saved_schedule": saved})
+    pump_calls.calls.clear()
+    await schedule.async_apply_dose(hass, pump, 2, 7.5)
+    applied = pump_calls.of("chihiros", "set_dosing_schedule")[0]
+    assert applied["points"] == [{"start": "09:00", "ml": 7.5}]
+    assert applied["weekdays"] == ["monday", "wednesday"]
 
 
 @pytest.mark.parametrize(

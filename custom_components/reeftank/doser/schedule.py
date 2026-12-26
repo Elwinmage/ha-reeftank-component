@@ -13,8 +13,9 @@ ha-reef-card edits it with the ReefDose editor:
 - times in minutes of the day.
 
 What each integration can program is told by ``capabilities``. Reading and
-writing follow its own way: the schedule editor entities and their "save
-schedule" button (TheMicDiet), the ``set_dosing_program`` service and the
+writing follow its own way: the ``set_dosing_schedule`` service and the
+attributes of the schedule switch (TheMicDiet; before 2.0.0, its schedule
+editor entities and their "save schedule" button), the ``set_dosing_program`` service and the
 "program" sensor (SH1FT-W).
 
 A pump cannot be asked for its program: what is read here is the last one
@@ -32,18 +33,18 @@ from . import chihiros
 from .chihiros import (
     MAP_PLAN,
     SH1FTW,
-    TK_DAILY_DOSE,
-    TK_DOSE_TIME,
-    TK_HOURLY_MINUTE,
     TK_SCHEDULE,
-    TK_SCHEDULE_DAYS,
-    TK_SCHEDULE_SAVE,
-    TK_SCHEDULE_TYPE,
-    TK_TIMER_TIME,
-    TK_TIMER_VOLUME,
-    TK_WINDOW_COUNT,
-    TK_WINDOW_END,
-    TK_WINDOW_START,
+    V1_DAILY_DOSE,
+    V1_DOSE_TIME,
+    V1_HOURLY_MINUTE,
+    V1_SCHEDULE_DAYS,
+    V1_SCHEDULE_SAVE,
+    V1_SCHEDULE_TYPE,
+    V1_TIMER_TIME,
+    V1_TIMER_VOLUME,
+    V1_WINDOW_COUNT,
+    V1_WINDOW_END,
+    V1_WINDOW_START,
     ChihirosPump,
     read_number,
     read_state,
@@ -93,6 +94,10 @@ _SH1FTW_MODES: Final = {SINGLE: "once", TIMER: "timer", CUSTOM: "spread"}
 # Limits of the app, shared by the pumps
 MIN_DOSE_ML: Final = 0.2
 MAX_DOSES_PER_DAY: Final = 24
+# What the schedule editor of TheMicDiet's card holds: its service takes more,
+# but the program could then no longer be edited there
+THEMICDIET_TIMER_MAX: Final = 4
+THEMICDIET_WINDOWS_MAX: Final = 2
 
 
 # =============================================================================
@@ -110,6 +115,14 @@ def days_of_option(option: str | None) -> list[int] | None:
     if not names or any(name not in _DAY_NAMES for name in names):
         return None
     return sorted({_DAY_NAMES.index(name) + 1 for name in names})
+
+
+def days_of_mask(mask: Any) -> list[int] | None:
+    """Days of TheMicDiet's weekday mask (Monday 64 ... Sunday 1), None when
+    it is not one."""
+    if not isinstance(mask, int) or not 1 <= mask <= 127:
+        return None
+    return [day for day in EVERY_DAY if mask & (1 << (7 - day))]
 
 
 def option_of_days(days: list[int], options: list[str]) -> str:
@@ -155,10 +168,17 @@ def capabilities(pump: ChihirosPump, head: int) -> dict[str, Any]:
             "custom_max": 1,
             "min_dose": MIN_DOSE_ML,
         }
+    if not pump.has_editor(head):
+        return {
+            "types": list(TYPES),
+            "timer_max": THEMICDIET_TIMER_MAX,
+            "custom_max": THEMICDIET_WINDOWS_MAX,
+            "min_dose": MIN_DOSE_ML,
+        }
     return {
         "types": list(TYPES),
-        "timer_max": len(pump.slots(head, TK_TIMER_VOLUME)),
-        "custom_max": len(pump.slots(head, TK_WINDOW_COUNT)),
+        "timer_max": len(pump.slots(head, V1_TIMER_VOLUME)),
+        "custom_max": len(pump.slots(head, V1_WINDOW_COUNT)),
         "min_dose": MIN_DOSE_ML,
     }
 
@@ -200,7 +220,10 @@ def _saved_themicdiet(saved: Any) -> dict[str, Any]:
     schedule: dict[str, Any] = {
         "type": kind,
         "dd": float(program.get("daily_ml") or 0),
-        "days": days_of_option(program.get("days")) or list(EVERY_DAY),
+        # A mask since 2.0.0, an option of the day select before
+        "days": days_of_mask(program.get("frequency"))
+        or days_of_option(program.get("days"))
+        or list(EVERY_DAY),
     }
     if kind == SINGLE:
         schedule["time"] = first
@@ -227,26 +250,26 @@ def _read_themicdiet(
     if switch is not None and "saved_schedule" in switch.attributes:
         return _saved_themicdiet(switch.attributes["saved_schedule"])
     # Older versions of the integration: the editor is all there is
-    type_state = read_state(hass, pump.entity(head, TK_SCHEDULE_TYPE))
+    type_state = read_state(hass, pump.entity(head, V1_SCHEDULE_TYPE))
     kind = THEMICDIET_TYPES.get(type_state.state) if type_state else None
     if kind is None:
         return _empty()
-    days_state = read_state(hass, pump.entity(head, TK_SCHEDULE_DAYS))
+    days_state = read_state(hass, pump.entity(head, V1_SCHEDULE_DAYS))
     days = days_of_option(days_state.state if days_state else None) or EVERY_DAY
-    daily = read_number(hass, pump.entity(head, TK_DAILY_DOSE)) or 0.0
+    daily = read_number(hass, pump.entity(head, V1_DAILY_DOSE)) or 0.0
     schedule: dict[str, Any] = {"type": kind, "dd": daily, "days": days}
     if kind == SINGLE:
-        state = read_state(hass, pump.entity(head, TK_DOSE_TIME))
+        state = read_state(hass, pump.entity(head, V1_DOSE_TIME))
         schedule["time"] = minutes(state.state if state else None) or 0
     elif kind == HOURLY:
         schedule["min"] = int(
-            read_number(hass, pump.entity(head, TK_HOURLY_MINUTE)) or 0
+            read_number(hass, pump.entity(head, V1_HOURLY_MINUTE)) or 0
         )
     elif kind == TIMER:
         intervals = []
-        for slot, entity_id in pump.numbered(head, TK_TIMER_VOLUME):
+        for slot, entity_id in pump.numbered(head, V1_TIMER_VOLUME):
             volume = read_number(hass, entity_id) or 0.0
-            at = read_state(hass, pump.entity(head, f"{TK_TIMER_TIME}_{slot}"))
+            at = read_state(hass, pump.entity(head, f"{V1_TIMER_TIME}_{slot}"))
             start = minutes(at.state if at else None)
             if volume > 0 and start is not None:
                 intervals.append({"st": start, "volume": volume})
@@ -254,10 +277,10 @@ def _read_themicdiet(
         schedule["dd"] = round(sum(i["volume"] for i in intervals), 3)
     else:
         intervals = []
-        for slot, entity_id in pump.numbered(head, TK_WINDOW_COUNT):
+        for slot, entity_id in pump.numbered(head, V1_WINDOW_COUNT):
             count = int(read_number(hass, entity_id) or 0)
-            start = read_state(hass, pump.entity(head, f"{TK_WINDOW_START}_{slot}"))
-            end = read_state(hass, pump.entity(head, f"{TK_WINDOW_END}_{slot}"))
+            start = read_state(hass, pump.entity(head, f"{V1_WINDOW_START}_{slot}"))
+            end = read_state(hass, pump.entity(head, f"{V1_WINDOW_END}_{slot}"))
             st = minutes(start.state if start else None)
             en = minutes(end.state if end else None)
             if count > 0 and st is not None and en is not None:
@@ -402,6 +425,8 @@ async def async_write(
     checked = validate(pump, head, schedule)
     if pump.profile is SH1FTW:
         await _write_sh1ftw(hass, pump, head, checked)
+    elif pump.has_editor(head):
+        await _write_themicdiet_editor(hass, pump, head, checked)
     else:
         await _write_themicdiet(hass, pump, head, checked)
     return checked
@@ -425,52 +450,81 @@ async def _set(
 async def _write_themicdiet(
     hass: HomeAssistant, pump: ChihirosPump, head: int, s: dict[str, Any]
 ) -> None:
-    """Fill the schedule editor of the head and press "save schedule"."""
+    """Call the ``set_dosing_schedule`` service (TheMicDiet's 2.0.0 and later),
+    which also starts the program."""
+    points: list[dict[str, Any]]
+    if s["type"] == SINGLE:
+        points = [{"start": hhmm(s["time"]), "ml": s["dd"]}]
+    elif s["type"] == HOURLY:
+        # One point: the first hour, with the volume of each dose
+        points = [{"start": hhmm(s["min"]), "ml": round(s["dd"] / 24, 2)}]
+    elif s["type"] == TIMER:
+        points = [{"start": hhmm(i["st"]), "ml": i["volume"]} for i in s["intervals"]]
+    else:
+        points = [
+            {"start": hhmm(i["st"]), "end": hhmm(i["end"]), "count": i["nd"]}
+            for i in s["intervals"]
+        ]
+    data: dict[str, Any] = {
+        "device_id": pump.device_id,
+        "channel": head,
+        "mode": next(k for k, v in THEMICDIET_TYPES.items() if v == s["type"]),
+        "points": points,
+        "weekdays": [_DAY_NAMES[d - 1] for d in s["days"]],
+        "daily_ml": s["dd"],
+        "active": True,
+    }
+    await chihiros._async_call(hass, chihiros.DOMAIN, "set_dosing_schedule", data)
+
+
+async def _write_themicdiet_editor(
+    hass: HomeAssistant, pump: ChihirosPump, head: int, s: dict[str, Any]
+) -> None:
+    """Fill the schedule editor of the head and press "save schedule"
+    (TheMicDiet's before 2.0.0)."""
     entity = pump.entity
-    if entity(head, TK_SCHEDULE_SAVE) is None:
-        raise ValueError(f"{pump.name}: head {head} has no save schedule button")
     option = next(k for k, v in THEMICDIET_TYPES.items() if v == s["type"])
-    await _set(hass, "select", entity(head, TK_SCHEDULE_TYPE), option=option)
-    days_entity = entity(head, TK_SCHEDULE_DAYS)
+    await _set(hass, "select", entity(head, V1_SCHEDULE_TYPE), option=option)
+    days_entity = entity(head, V1_SCHEDULE_DAYS)
     days_state = read_state(hass, days_entity)
     options = list((days_state.attributes if days_state else {}).get("options") or [])
     await _set(hass, "select", days_entity, option=option_of_days(s["days"], options))
     if s["type"] != TIMER:
-        await _set(hass, "number", entity(head, TK_DAILY_DOSE), value=s["dd"])
+        await _set(hass, "number", entity(head, V1_DAILY_DOSE), value=s["dd"])
     if s["type"] == SINGLE:
         await _set(
-            hass, "time", entity(head, TK_DOSE_TIME), time=f"{hhmm(s['time'])}:00"
+            hass, "time", entity(head, V1_DOSE_TIME), time=f"{hhmm(s['time'])}:00"
         )
     elif s["type"] == HOURLY:
-        await _set(hass, "number", entity(head, TK_HOURLY_MINUTE), value=s["min"])
+        await _set(hass, "number", entity(head, V1_HOURLY_MINUTE), value=s["min"])
     elif s["type"] == TIMER:
         intervals = s["intervals"]
-        for index, (slot, volume_id) in enumerate(pump.numbered(head, TK_TIMER_VOLUME)):
+        for index, (slot, volume_id) in enumerate(pump.numbered(head, V1_TIMER_VOLUME)):
             if index < len(intervals):
                 at = f"{hhmm(intervals[index]['st'])}:00"
                 await _set(
-                    hass, "time", entity(head, f"{TK_TIMER_TIME}_{slot}"), time=at
+                    hass, "time", entity(head, f"{V1_TIMER_TIME}_{slot}"), time=at
                 )
                 await _set(hass, "number", volume_id, value=intervals[index]["volume"])
             else:
                 await _set(hass, "number", volume_id, value=0)
     else:
         intervals = s["intervals"]
-        for index, (slot, count_id) in enumerate(pump.numbered(head, TK_WINDOW_COUNT)):
+        for index, (slot, count_id) in enumerate(pump.numbered(head, V1_WINDOW_COUNT)):
             if index < len(intervals):
                 window = intervals[index]
                 start = f"{hhmm(window['st'])}:00"
                 end = f"{hhmm(window['end'])}:00"
                 await _set(
-                    hass, "time", entity(head, f"{TK_WINDOW_START}_{slot}"), time=start
+                    hass, "time", entity(head, f"{V1_WINDOW_START}_{slot}"), time=start
                 )
                 await _set(
-                    hass, "time", entity(head, f"{TK_WINDOW_END}_{slot}"), time=end
+                    hass, "time", entity(head, f"{V1_WINDOW_END}_{slot}"), time=end
                 )
                 await _set(hass, "number", count_id, value=window["nd"])
             else:
                 await _set(hass, "number", count_id, value=0)
-    await _set(hass, "button", entity(head, TK_SCHEDULE_SAVE))
+    await _set(hass, "button", entity(head, V1_SCHEDULE_SAVE))
     if not running(hass, pump, head):
         await _set(hass, "switch", entity(head, TK_SCHEDULE))
 

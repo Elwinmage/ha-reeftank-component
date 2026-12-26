@@ -3,8 +3,9 @@
 Two integrations named ``chihiros`` drive these pumps, and reeftank changes
 neither: everything is read from and written to their entities and services.
 
-- TheMicDiet/chihiros-led-control ("themicdiet"): a schedule editor made of
-  entities, sent to the pump by its "save schedule" button.
+- TheMicDiet/chihiros-led-control ("themicdiet"): a ``set_dosing_schedule``
+  service; before 2.0.0, a schedule editor made of entities, sent to the pump
+  by its "save schedule" button.
 - SH1FT-W/chihiros ("sh1ftw"): a ``set_dosing_program`` service, the last
   program sent kept on a "program" sensor.
 
@@ -15,8 +16,7 @@ the translation keys of TheMicDiet's integration (those of SH1FT-W's are
 renamed), and reeftank publishes that map (the ``doser_heads`` sensor) for
 ha-reef-card. The schedule is read and written in schedule.py.
 
-The translation keys used here are checked against the integrations'
-strings.json by ha-reef-card's scripts/check_third_party.py: the ``TK_*``
+The translation keys used here are checked against the integrations' own by ha-reef-card's scripts/check_third_party.py: the ``TK_*``
 constants against TheMicDiet's, the ``SH_*`` ones against SH1FT-W's.
 """
 
@@ -43,17 +43,6 @@ _SLOT_RE: Final = re.compile(r"(?:^|_)(\d+)(?:_|$)")
 TK_DOSE: Final = "pump_dose"  # button: dose now (the dose volume number)
 TK_DOSE_VOLUME: Final = "pump_dose_volume"
 TK_SCHEDULE: Final = "pump_schedule"  # switch: schedule running
-TK_SCHEDULE_SAVE: Final = "pump_schedule_save"  # button: send the editor
-TK_SCHEDULE_TYPE: Final = "pump_schedule_type"  # select
-TK_SCHEDULE_DAYS: Final = "pump_schedule_days"  # select
-TK_DAILY_DOSE: Final = "pump_daily_dose"  # number (mL/day)
-TK_DOSE_TIME: Final = "pump_dose_time"  # time (single)
-TK_HOURLY_MINUTE: Final = "pump_hourly_minute"  # number (24 hours)
-TK_TIMER_TIME: Final = "pump_timer_time"  # time, one per slot
-TK_TIMER_VOLUME: Final = "pump_timer_volume"  # number, one per slot
-TK_WINDOW_START: Final = "pump_window_start"  # time, one per window
-TK_WINDOW_END: Final = "pump_window_end"  # time, one per window
-TK_WINDOW_COUNT: Final = "pump_window_count"  # number, one per window
 TK_DOSED_TODAY: Final = "pump_dosed_today"  # sensor (mL)
 TK_HA_DOSES: Final = "pump_ha_doses_today"  # sensor (mL, manual doses)
 # sensor, legacy pumps only: single, auto, timer, free or inactive
@@ -65,6 +54,19 @@ TK_CONTAINER_REMAINING: Final = "pump_container_remaining"
 TK_CONTAINER_LASTS: Final = "pump_container_lasts"  # sensor (days)
 TK_CONTAINER_REFILLED: Final = "pump_container_refilled"  # button
 TK_LIQUID: Final = "pump_liquid"  # text: what the head doses
+# The schedule editor of TheMicDiet's integration before 2.0.0, gone from its
+# repository: not TK_*, which are checked against it
+V1_SCHEDULE_SAVE: Final = "pump_schedule_save"  # button: send the editor
+V1_SCHEDULE_TYPE: Final = "pump_schedule_type"  # select
+V1_SCHEDULE_DAYS: Final = "pump_schedule_days"  # select
+V1_DAILY_DOSE: Final = "pump_daily_dose"  # number (mL/day)
+V1_DOSE_TIME: Final = "pump_dose_time"  # time (single)
+V1_HOURLY_MINUTE: Final = "pump_hourly_minute"  # number (24 hours)
+V1_TIMER_TIME: Final = "pump_timer_time"  # time, one per slot
+V1_TIMER_VOLUME: Final = "pump_timer_volume"  # number, one per slot
+V1_WINDOW_START: Final = "pump_window_start"  # time, one per window
+V1_WINDOW_END: Final = "pump_window_end"  # time, one per window
+V1_WINDOW_COUNT: Final = "pump_window_count"  # number, one per window
 # Not a key of TheMicDiet's: SH1FT-W's program sensor, in the map
 MAP_PLAN: Final = "pump_plan"
 
@@ -84,11 +86,11 @@ SH_LAST_CALIBRATION: Final = "last_calibration"  # sensor (timestamp)
 
 # Keys a head has several of, one per slot (``pump_timer_volume_2``)
 SLOT_KEYS: Final = (
-    TK_TIMER_TIME,
-    TK_TIMER_VOLUME,
-    TK_WINDOW_START,
-    TK_WINDOW_END,
-    TK_WINDOW_COUNT,
+    V1_TIMER_TIME,
+    V1_TIMER_VOLUME,
+    V1_WINDOW_START,
+    V1_WINDOW_END,
+    V1_WINDOW_COUNT,
 )
 
 
@@ -113,22 +115,22 @@ THEMICDIET: Final = Profile(
     (
         TK_DOSE,
         TK_SCHEDULE,
-        TK_SCHEDULE_SAVE,
-        TK_SCHEDULE_TYPE,
-        TK_SCHEDULE_DAYS,
-        TK_DAILY_DOSE,
-        TK_DOSE_TIME,
-        TK_HOURLY_MINUTE,
-        TK_TIMER_TIME,
-        TK_TIMER_VOLUME,
-        TK_WINDOW_START,
-        TK_WINDOW_END,
-        TK_WINDOW_COUNT,
         TK_DOSED_TODAY,
         TK_LAST_CALIBRATION,
         TK_CONTAINER_SIZE,
         TK_LIQUID,
     ),
+)
+
+# The editor of a head, whole or absent (TheMicDiet's before 2.0.0)
+V1_EDITOR: Final = (
+    V1_SCHEDULE_SAVE,
+    V1_SCHEDULE_TYPE,
+    V1_SCHEDULE_DAYS,
+    V1_DAILY_DOSE,
+    V1_DOSE_TIME,
+    V1_HOURLY_MINUTE,
+    *SLOT_KEYS,
 )
 
 SH1FTW: Final = Profile(
@@ -183,6 +185,10 @@ class ChihirosPump:
     def entity(self, head: int, key: str) -> str | None:
         """Entity id of a head's entity, None when the pump has none."""
         return self.heads.get(head, {}).get(key)
+
+    def has_editor(self, head: int) -> bool:
+        """Whether a head has the schedule editor of TheMicDiet's 1.x."""
+        return self.entity(head, V1_SCHEDULE_SAVE) is not None
 
     def slots(self, head: int, key: str) -> list[str]:
         """Entity ids of the slots of a head (timer volumes...), in order."""
@@ -329,8 +335,9 @@ async def _async_call(
 def missing_keys(pump: ChihirosPump) -> list[str]:
     """Keys reeftank uses that a head of the pump lacks (an integration change)."""
     missing: set[str] = set()
-    for head in pump.heads.values():
-        for key in pump.profile.used:
+    for number, head in pump.heads.items():
+        editor = V1_EDITOR if pump.has_editor(number) else ()
+        for key in (*pump.profile.used, *editor):
             if key in SLOT_KEYS:
                 if not any(k.startswith(f"{key}_") for k in head):
                     missing.add(key)
